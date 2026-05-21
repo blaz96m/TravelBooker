@@ -9,11 +9,11 @@ namespace TravelBooker.Application.Common.Contracts.Persistence
 
         Task<TDomain?> GetSingleAsync(long id, bool track = false, CancellationToken cancellationToken = default);
 
-        Task CreateAsync(TDomain domainModel);
+        Task<TDomain> CreateAsync(TDomain domainModel, bool commit);
 
-        void Update(TDomain domainModel);
+        Task<TDomain> UpdateAsync(TDomain domainModel, bool commit);
 
-        void Delete(TDomain domainModel);
+        Task<bool> DeleteAsync(TDomain domainModel, bool commit);
 
         Task SaveAsync(CancellationToken cancellationToken = default);
 

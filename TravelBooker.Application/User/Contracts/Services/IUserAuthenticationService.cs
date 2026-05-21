@@ -6,5 +6,7 @@ namespace TravelBooker.Application.User.Contracts.Services
     public interface IUserAuthenticationService
     {
         public Task<Result> RegisterUser(UserLoginDto userLoginDto);
+
+        public Task<Result> VerifyUserAccountFromConformationToken(string token);
     }
 }

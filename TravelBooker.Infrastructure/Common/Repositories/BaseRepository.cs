@@ -106,7 +106,7 @@ namespace TravelBooker.Infrastructure.Common.Repositories
 
         protected async Task<List<TDomain>> GetResultsAsync(
         IQueryable<TEntity> query,
-        PaginationOptions? paginationModel,
+        PaginationOptions? paginationModel = null,
         CancellationToken cancellationToken = default)
         {
             if (paginationModel is not null)
@@ -134,18 +134,29 @@ namespace TravelBooker.Infrastructure.Common.Repositories
         }
 
 
-        public async Task CreateAsync(TDomain domainModel)
+        public async Task<TDomain> CreateAsync(TDomain domainModel, bool commit)
         {
-            var entity = _entityMapper.ToEntity(domainModel);
-            InitializeEntity(entity);
-            await _context.AddAsync(entity);
+            var entityModel = _entityMapper.ToEntity(domainModel);
+            InitializeEntity(entityModel);
+            await _context.AddAsync(entityModel);
+            if (commit)
+            {
+                await _context.SaveChangesAsync();
+            }
+            return _entityMapper.ToDomain(entityModel);
         }
 
-        public void Delete(TDomain domainModel)
+        public async Task<bool> DeleteAsync(TDomain domain, bool commit)
         {
-            var entity = _entityMapper.ToEntity(domainModel);
-            _context.Remove(entity);
+            var entityModel = _entityMapper.ToEntity(domain);
+            _context.Remove(entityModel);
+            if (commit)
+            {
+                await _context.SaveChangesAsync();
+            }
+            return true;
         }
+
 
         public async Task<IEnumerable<TDomain>> GetAllAsnyc(RequestModel requestModel, CancellationToken cancellationToken = default)
         {
@@ -159,11 +170,17 @@ namespace TravelBooker.Infrastructure.Common.Repositories
             return await GetResultAsync(query, cancellationToken);
         }
 
-        public void Update(TDomain domainModel)
+        public async Task<TDomain> UpdateAsync(TDomain domainModel, bool commit)
         {
-            var entity = _entityMapper.ToEntity(domainModel);
-            _context.Update(entity);
+            var entityModel = _entityMapper.ToEntity(domainModel);
+            _context.Update(entityModel);
+            if (commit)
+            {
+                await _context.SaveChangesAsync();
+            }
+            return _entityMapper.ToDomain(entityModel);
         }
+
 
         public async Task SaveAsync(CancellationToken cancellationToken = default)
             => await _context.SaveChangesAsync(cancellationToken);

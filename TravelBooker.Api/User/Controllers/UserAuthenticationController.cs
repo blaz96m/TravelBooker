@@ -8,6 +8,7 @@ using TravelBooker.Application.User.Dto;
 namespace TravelBooker.Api.User.Controllers
 {
     [EnableRateLimiting("SensitiveEndpoint")]
+    [Route("user-account")]
     public class UserAuthenticationController : BaseController
     {
         private readonly IUserAuthenticationService _userAuthenticationService;
@@ -28,6 +29,13 @@ namespace TravelBooker.Api.User.Controllers
                 return ProcessInvalidPayload(validationResult);
             }
             var result = await _userAuthenticationService.RegisterUser(registerRequest);
+            return result.Resolve(() => Created(), ProcessError);
+        }
+
+        [HttpPut("verify-conformation")]
+        public async Task<IActionResult> VerifyUser(string token)
+        {
+            var result = await _userAuthenticationService.VerifyUserAccountFromConformationToken(token);
             return result.Resolve(() => Ok(), ProcessError);
         }
     }

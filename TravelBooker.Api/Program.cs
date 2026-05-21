@@ -1,6 +1,7 @@
 
 using Microsoft.AspNetCore.HttpOverrides;
 using Serilog;
+using StackExchange.Redis;
 using TravelBooker.Api.Utils;
 
 namespace TravelBooker.Api
@@ -10,6 +11,12 @@ namespace TravelBooker.Api
         public static void Main(string[] args)
         {
             WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+            var redisConnectionString = builder.Configuration["ConnectionStrings:Redis"];
+            var appRedisConfig = ConfigurationOptions.Parse(redisConnectionString!);
+            appRedisConfig.ChannelPrefix = new RedisChannel("TravelBooker_", RedisChannel.PatternMode.Literal);
+            appRedisConfig.DefaultDatabase = 1;
+
+            var appMultiplexer = ConnectionMultiplexer.Connect(appRedisConfig);
 
             // Add services to the container.
             builder.Services.ConfigureCors();
@@ -19,7 +26,8 @@ namespace TravelBooker.Api
                 configuration.ReadFrom.Configuration(hostContext.Configuration);
             });
             builder.Services.ConfigureLogger();
-            builder.Services.RegisterDataProtection();
+            builder.Services.RegisterRedis(builder.Configuration, appMultiplexer!);
+            builder.Services.RegisterDataProtection(appMultiplexer!);
             builder.Services.ConfigurePasswordHasher();
             builder.Services.ConfigurePostgresContext(builder.Configuration);
             builder.Services.RegisterEntityMappers();

@@ -1,6 +1,8 @@
 using FluentValidation;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using StackExchange.Redis;
 using System.Globalization;
 using System.Threading.RateLimiting;
 using TravelBooker.Application.Common.Config;
@@ -76,10 +78,25 @@ namespace TravelBooker.Api.Utils
         {
             services.AddScoped<IEmailService, EmailService>();
         }
-
-        public static void RegisterDataProtection(this IServiceCollection services)
+        public static void RegisterRedis(this IServiceCollection services, IConfiguration configuration, IConnectionMultiplexer multiplexer)
         {
-            services.AddDataProtection();
+            var redisConfig = ConfigurationOptions.Parse(configuration["ConnectionStrings:Redis"]!);
+            redisConfig.ChannelPrefix = new RedisChannel("TravelBooker_", RedisChannel.PatternMode.Literal);
+            redisConfig.DefaultDatabase = 1;
+
+            services.AddSingleton<IConnectionMultiplexer>(multiplexer);
+            services.AddStackExchangeRedisCache(opt =>
+            {
+                opt.InstanceName = "_travelBooker";
+                opt.ConnectionMultiplexerFactory = () => Task.FromResult<IConnectionMultiplexer>(multiplexer);
+            });
+
+        }
+        public static void RegisterDataProtection(this IServiceCollection services, IConnectionMultiplexer multiplexer)
+        {
+            services.AddDataProtection()
+                .SetApplicationName("TravelBooker")
+                .PersistKeysToStackExchangeRedis(multiplexer, "DataProtection-Keys");
             services.AddSingleton<IDataEncryptionService, DataEncryptionService>();
         }
 
