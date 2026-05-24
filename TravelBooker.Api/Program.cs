@@ -3,12 +3,13 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Serilog;
 using StackExchange.Redis;
 using TravelBooker.Api.Utils;
+using TravelBooker.Infrastructure.Context;
 
 namespace TravelBooker.Api
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
             var redisConnectionString = builder.Configuration["ConnectionStrings:Redis"];
@@ -27,7 +28,7 @@ namespace TravelBooker.Api
             });
             builder.Services.ConfigureLogger();
             builder.Services.RegisterRedis(builder.Configuration, appMultiplexer!);
-            builder.Services.RegisterDataProtection(appMultiplexer!);
+            builder.Services.RegisterDataProtection(appMultiplexer!, builder.Configuration);
             builder.Services.ConfigurePasswordHasher();
             builder.Services.ConfigurePostgresContext(builder.Configuration);
             builder.Services.RegisterEntityMappers();
@@ -64,8 +65,15 @@ namespace TravelBooker.Api
             app.UseRateLimiter();
 
             app.UseAuthorization();
-
+            app.UsePathBase("/api");
+            app.UseRouting();
             app.MapControllers();
+
+            using (var scope = app.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                await db.Database.EnsureCreatedAsync();
+            }
 
             app.Run();
         }

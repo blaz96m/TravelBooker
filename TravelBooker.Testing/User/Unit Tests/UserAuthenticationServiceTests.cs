@@ -5,6 +5,7 @@ using TravelBooker.Application.Common.Contracts.Services;
 using TravelBooker.Application.Common.Enums;
 using TravelBooker.Application.Common.Models;
 using TravelBooker.Application.Common.Models.Response;
+using TravelBooker.Application.User.Constants;
 using TravelBooker.Application.User.Contracts.Repositories;
 using TravelBooker.Application.User.Dto;
 using TravelBooker.Application.User.Services;
@@ -123,5 +124,56 @@ public class UserAuthenticationServiceTests
 
         Assert.True(result.IsSuccess);
         _loggerService.Received(1).LogError(Arg.Any<string>());
+    }
+
+    [Fact]
+    public async Task VerifyUser_WhenInvalidToken_ReturnNotFound()
+    {
+        var invalidToken = "InvalidToken123";
+        _encryptionService.DecryptKey(TokenIdentifiers.EmailVerification, invalidToken).Returns(_ => null);
+
+        var result = await _sut.VerifyUserAccountFromConformationToken(invalidToken);
+        Assert.False(result.IsSuccess);
+        Assert.Equal(ErrorType.NotFound, result.Error.Type);
+        await _repository.DidNotReceive().GetSingleAsync(Arg.Any<long>());
+        await _repository.DidNotReceive().UpdateAsync(Arg.Any<UserLogin>(), Arg.Is(true));
+    }
+
+    [Fact]
+    public async Task VerifyUser_WhenUserAlreadyVerified_ReturnBadRequest()
+    {
+        var validToken = "ValidToken123";
+        var returnedUser = new UserLogin
+        {
+            Id = 5,
+            Email = "test@gmail.com",
+            IsVerified = true
+        };
+        _encryptionService.DecryptKey(TokenIdentifiers.EmailVerification, validToken).Returns(["5"]);
+        _repository.GetSingleAsync(Arg.Is(5L)).Returns(returnedUser);
+
+        var result = await _sut.VerifyUserAccountFromConformationToken(validToken);
+        Assert.False(result.IsSuccess);
+        Assert.Equal(ErrorType.BadRequest, result.Error.Type);
+        await _repository.DidNotReceive().UpdateAsync(Arg.Any<UserLogin>(), Arg.Is(true));
+    }
+
+    [Fact]
+    public async Task VerifyUser_VerifyResultSuccess()
+    {
+        var validToken = "ValidToken123";
+        var returnedUser = new UserLogin
+        {
+            Id = 5,
+            Email = "test@gmail.com",
+            IsVerified = false
+        };
+        _encryptionService.DecryptKey(TokenIdentifiers.EmailVerification, validToken).Returns(["5"]);
+        _repository.GetSingleAsync(Arg.Is(5L)).Returns(returnedUser);
+        _repository.UpdateAsync(Arg.Any<UserLogin>(), Arg.Is(true)).Returns(returnedUser);
+
+
+        var result = await _sut.VerifyUserAccountFromConformationToken(validToken);
+        Assert.True(result.IsSuccess);
     }
 }

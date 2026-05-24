@@ -4,6 +4,8 @@ namespace TravelBooker.Application.User.Constants
     {
         public const string UserEmailAlreadyExists = "A user with the same email address already exists.";
 
+        public const string UserAlreadyVerified = "User is already veified";
+
         public const string UserRegistrationVerificationTokenExpired = "The verification token has expired!";
 
         public const string PasswordToShort = "Password must be at least 6 characters long";

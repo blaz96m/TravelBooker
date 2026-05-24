@@ -1,0 +1,12 @@
+services:
+  redis:
+    ports:
+      - "6379:6379"
+
+  api:
+    ports:
+      - "2222:22"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    volumes:
+      - ${DATA_PROTECTION_CERT_PATH:-C:\Secrets\data-protector.pfx}:/run/secrets/data-protector.pfx:ro

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using StackExchange.Redis;
 using System.Globalization;
+using System.Security.Cryptography.X509Certificates;
 using System.Threading.RateLimiting;
 using TravelBooker.Application.Common.Config;
 using TravelBooker.Application.Common.Contracts.Mapping;
@@ -47,7 +48,7 @@ namespace TravelBooker.Api.Utils
 
         public static void ConfigurePostgresContext(this IServiceCollection services, IConfiguration configuration)
         {
-            services.AddDbContext<AppDbContext>(opt => opt.UseNpgsql(configuration.GetConnectionString("travelBooker")));
+            services.AddDbContext<AppDbContext>(opt => opt.UseNpgsql(configuration["ConnectionStrings:Postgres"]));
         }
 
         public static void RegisterEntityMappers(this IServiceCollection services)
@@ -69,7 +70,15 @@ namespace TravelBooker.Api.Utils
         {
             services.Configure<SmtpConfig>(configuration.GetSection("SmtpSettings"));
             services.AddOptions<SmtpConfig>()
-                .Bind(configuration.GetSection("SmtpSettings"))
+                .Configure(opt =>
+                {
+                    opt.Port = int.Parse(configuration["SMTP:Port"]!);
+                    opt.Host = configuration["SMTP:Host"]!;
+                    opt.FromName = "TravelBooker";
+                    opt.Username = configuration["SMTP:UserName"]!;
+                    opt.FromEmail = configuration["SMTP:FromEmail"]!;
+                    opt.Password = configuration["SMTP:Password"]!;
+                })
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
         }
@@ -92,11 +101,20 @@ namespace TravelBooker.Api.Utils
             });
 
         }
-        public static void RegisterDataProtection(this IServiceCollection services, IConnectionMultiplexer multiplexer)
+        public static void RegisterDataProtection(this IServiceCollection services, IConnectionMultiplexer multiplexer, IConfiguration configuration)
         {
-            services.AddDataProtection()
+            var dpBuilder = services.AddDataProtection()
                 .SetApplicationName("TravelBooker")
                 .PersistKeysToStackExchangeRedis(multiplexer, "DataProtection-Keys");
+
+            var certPath = configuration["DataProtection:CertificatePath"];
+            var certPassword = configuration["DataProtection:CertificatePassword"];
+            if (!string.IsNullOrEmpty(certPath) && File.Exists(certPath))
+            {
+                var cert = X509CertificateLoader.LoadPkcs12FromFile(certPath, certPassword);
+                dpBuilder.ProtectKeysWithCertificate(cert);
+            }
+
             services.AddSingleton<IDataEncryptionService, DataEncryptionService>();
         }
 

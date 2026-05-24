@@ -32,10 +32,10 @@ namespace TravelBooker.Api.User.Controllers
             return result.Resolve(() => Created(), ProcessError);
         }
 
-        [HttpPut("verify-conformation")]
-        public async Task<IActionResult> VerifyUser(string token)
+        [HttpGet("verify-conformation")]
+        public async Task<IActionResult> VerifyUser(string verificationToken)
         {
-            var result = await _userAuthenticationService.VerifyUserAccountFromConformationToken(token);
+            var result = await _userAuthenticationService.VerifyUserAccountFromConformationToken(verificationToken);
             return result.Resolve(() => Ok(), ProcessError);
         }
     }
