@@ -12,18 +12,18 @@ namespace TravelBooker.Api.User.Controllers
     public class UserAuthenticationController : BaseController
     {
         private readonly IUserAuthenticationService _userAuthenticationService;
-        private readonly IValidator<UserLoginDto> _userLoginValidator;
+        private readonly IValidator<UserAccountLoginDto> _UserAccountLoginValidator;
 
-        public UserAuthenticationController(IUserAuthenticationService userAuhenticationService, IValidator<UserLoginDto> userLoginValidator)
+        public UserAuthenticationController(IUserAuthenticationService userAuhenticationService, IValidator<UserAccountLoginDto> UserAccountLoginValidator)
         {
             _userAuthenticationService = userAuhenticationService;
-            _userLoginValidator = userLoginValidator;
+            _UserAccountLoginValidator = UserAccountLoginValidator;
         }
 
         [HttpPost("register")]
-        public async Task<IActionResult> RegisterUser(UserLoginDto registerRequest)
+        public async Task<IActionResult> RegisterUser(UserAccountLoginDto registerRequest)
         {
-            var validationResult = _userLoginValidator.Validate(registerRequest);
+            var validationResult = _UserAccountLoginValidator.Validate(registerRequest);
             if (!validationResult.IsValid)
             {
                 return ProcessInvalidPayload(validationResult);

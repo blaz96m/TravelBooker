@@ -1,0 +1,14 @@
+using TravelBooker.Application.Common.Contracts.Persistence;
+using TravelBooker.Application.Common.Contracts.Request;
+using TravelBooker.Application.User.Filters;
+using TravelBooker.Domain;
+
+namespace TravelBooker.Application.User.Contracts.Repositories
+{
+    public interface IUserAccountLoginRepository : IBaseRepository<UserAccountLogin>
+    {
+        Task<bool> UserAccountLoginDataExistsAsync(string email);
+
+        Task<IEnumerable<UserAccountLogin>> FindUserAccountLoginDataAsync(IRequestModel<UserAccountLoginFilter> requestModel);
+    }
+}

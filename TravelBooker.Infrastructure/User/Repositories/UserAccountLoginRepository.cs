@@ -12,15 +12,15 @@ using TravelBooker.Infrastructure.Entities;
 
 namespace TravelBooker.Infrastructure.User.Repositories
 {
-    public sealed class UserLoginRepository(AppDbContext context, IBaseEntityMapper<UserLogin, UserLoginEntity> mapper)
-        : BaseRepository<UserLoginEntity, UserLogin, UserLoginFilter>(context, mapper), IUserLoginRepository
+    public sealed class UserAccountLoginRepository(AppDbContext context, IBaseEntityMapper<UserAccountLogin, UserAccountLoginEntity> mapper)
+        : BaseRepository<UserAccountLoginEntity, UserAccountLogin, UserAccountLoginFilter>(context, mapper), IUserAccountLoginRepository
     {
-        protected override IQueryable<UserLoginEntity> ApplyEmbeds(string[] embeds, IQueryable<UserLoginEntity> query)
+        protected override IQueryable<UserAccountLoginEntity> ApplyEmbeds(string[] embeds, IQueryable<UserAccountLoginEntity> query)
         {
             return query;
         }
 
-        protected override IQueryable<UserLoginEntity> ApplyFilter(UserLoginFilter filter, IQueryable<UserLoginEntity> query)
+        protected override IQueryable<UserAccountLoginEntity> ApplyFilter(UserAccountLoginFilter filter, IQueryable<UserAccountLoginEntity> query)
         {
             query = base.ApplyFilter(filter, query);
             if (!filter.Emails.IsEmpty())
@@ -30,13 +30,13 @@ namespace TravelBooker.Infrastructure.User.Repositories
 
             return query;
         }
-        public async Task<bool> UserLoginDataExistsAsync(string email)
+        public async Task<bool> UserAccountLoginDataExistsAsync(string email)
         {
-            var dbSet = _context.Set<UserLoginEntity>();
+            var dbSet = _context.Set<UserAccountLoginEntity>();
             return await dbSet.AnyAsync(x => x.Email == email);
         }
 
-        public async Task<IEnumerable<UserLogin>> FindUserLoginDataAsync(IRequestModel<UserLoginFilter> requestModel)
+        public async Task<IEnumerable<UserAccountLogin>> FindUserAccountLoginDataAsync(IRequestModel<UserAccountLoginFilter> requestModel)
         {
             var query = BuildQuery(requestModel);
             return await GetResultsAsync(query);

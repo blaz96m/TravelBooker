@@ -15,8 +15,8 @@ namespace TravelBooker.Testing.User.Services;
 
 public class UserAuthenticationServiceTests
 {
-    private readonly IUserLoginRepository _repository;
-    private readonly IPasswordHasher<UserLogin> _passwordHasher;
+    private readonly IUserAccountLoginRepository _repository;
+    private readonly IPasswordHasher<UserAccountLogin> _passwordHasher;
     private readonly IDataEncryptionService _encryptionService;
     private readonly ILoggerService _loggerService;
     private readonly IEmailService _emailService;
@@ -25,13 +25,13 @@ public class UserAuthenticationServiceTests
     private const string GeneratedToken = "token123";
     private const string HashedPassword = "hashed";
 
-    private static UserLoginDto DefaultDto() => new() { Email = "fresh@example.com", Password = "Password1!" };
-    private static UserLogin DefaultDomainModel() => new() { Id = 1, Email = "fresh@example.com", Password = "Hashed" };
+    private static UserAccountLoginDto DefaultDto() => new() { Email = "fresh@example.com", Password = "Password1!" };
+    private static UserAccountLogin DefaultDomainModel() => new() { Id = 1, Email = "fresh@example.com", Password = "Hashed" };
 
     public UserAuthenticationServiceTests()
     {
-        _repository = Substitute.For<IUserLoginRepository>();
-        _passwordHasher = Substitute.For<IPasswordHasher<UserLogin>>();
+        _repository = Substitute.For<IUserAccountLoginRepository>();
+        _passwordHasher = Substitute.For<IPasswordHasher<UserAccountLogin>>();
         _encryptionService = Substitute.For<IDataEncryptionService>();
         _loggerService = Substitute.For<ILoggerService>();
         _emailService = Substitute.For<IEmailService>();
@@ -40,25 +40,25 @@ public class UserAuthenticationServiceTests
             _repository, _passwordHasher, _encryptionService, _loggerService, _emailService);
     }
 
-    private void ConfigureRegisterActionSuccess(UserLoginDto dto, UserLogin createdUser)
+    private void ConfigureRegisterActionSuccess(UserAccountLoginDto dto, UserAccountLogin createdUser)
     {
-        _repository.UserLoginDataExistsAsync(dto.Email).Returns(false);
-        _passwordHasher.HashPassword(Arg.Any<UserLogin>(), Arg.Any<string>()).Returns(HashedPassword);
-        _repository.CreateAsync(Arg.Any<UserLogin>(), Arg.Is(false)).Returns(createdUser);
+        _repository.UserAccountLoginDataExistsAsync(dto.Email).Returns(false);
+        _passwordHasher.HashPassword(Arg.Any<UserAccountLogin>(), Arg.Any<string>()).Returns(HashedPassword);
+        _repository.CreateAsync(Arg.Any<UserAccountLogin>(), Arg.Is(false)).Returns(createdUser);
         _encryptionService.CreateTimeLimitedEncryptionKey(Arg.Any<string>(), Arg.Any<string[]>(), Arg.Any<TimeSpan>()).Returns(GeneratedToken);
         _emailService.SendEmailAsync(Arg.Any<EmailDetails>()).Returns(Result.Success);
     }
     [Fact]
     public async Task RegisterUser_WhenEmailAlreadyExists_ReturnsConflictResult()
     {
-        var dto = new UserLoginDto { Email = "existing@example.com", Password = "Password1!" };
-        _repository.UserLoginDataExistsAsync(dto.Email).Returns(true);
+        var dto = new UserAccountLoginDto { Email = "existing@example.com", Password = "Password1!" };
+        _repository.UserAccountLoginDataExistsAsync(dto.Email).Returns(true);
 
         var result = await _sut.RegisterUser(dto);
 
         Assert.False(result.IsSuccess);
         Assert.Equal(ErrorType.Conflict, result.Error.Type);
-        await _repository.DidNotReceive().CreateAsync(Arg.Any<UserLogin>(), Arg.Is(false));
+        await _repository.DidNotReceive().CreateAsync(Arg.Any<UserAccountLogin>(), Arg.Is(false));
 
     }
 
@@ -69,7 +69,7 @@ public class UserAuthenticationServiceTests
         var createdUser = DefaultDomainModel();
         ConfigureRegisterActionSuccess(dto, createdUser);
         var result = await _sut.RegisterUser(dto);
-        _passwordHasher.Received(1).HashPassword(Arg.Any<UserLogin>(), Arg.Is<string>(p => p == dto.Password));
+        _passwordHasher.Received(1).HashPassword(Arg.Any<UserAccountLogin>(), Arg.Is<string>(p => p == dto.Password));
     }
 
     [Fact]
@@ -114,9 +114,9 @@ public class UserAuthenticationServiceTests
         var dto = DefaultDto();
         var createdUser = DefaultDomainModel();
 
-        _repository.UserLoginDataExistsAsync(dto.Email).Returns(false);
-        _passwordHasher.HashPassword(Arg.Any<UserLogin>(), Arg.Any<string>()).Returns("hashed");
-        _repository.CreateAsync(Arg.Any<UserLogin>(), Arg.Is(false)).Returns(createdUser);
+        _repository.UserAccountLoginDataExistsAsync(dto.Email).Returns(false);
+        _passwordHasher.HashPassword(Arg.Any<UserAccountLogin>(), Arg.Any<string>()).Returns("hashed");
+        _repository.CreateAsync(Arg.Any<UserAccountLogin>(), Arg.Is(false)).Returns(createdUser);
         _encryptionService.CreateTimeLimitedEncryptionKey(Arg.Any<string>(), Arg.Any<string[]>(), Arg.Any<TimeSpan>()).Returns("token123");
         _emailService.SendEmailAsync(Arg.Any<EmailDetails>()).Returns(Result.Failure(Error.InternalError("SMTP unavailable")));
 
@@ -136,14 +136,14 @@ public class UserAuthenticationServiceTests
         Assert.False(result.IsSuccess);
         Assert.Equal(ErrorType.NotFound, result.Error.Type);
         await _repository.DidNotReceive().GetSingleAsync(Arg.Any<long>());
-        await _repository.DidNotReceive().UpdateAsync(Arg.Any<UserLogin>(), Arg.Is(true));
+        await _repository.DidNotReceive().UpdateAsync(Arg.Any<UserAccountLogin>(), Arg.Is(true));
     }
 
     [Fact]
     public async Task VerifyUser_WhenUserAlreadyVerified_ReturnBadRequest()
     {
         var validToken = "ValidToken123";
-        var returnedUser = new UserLogin
+        var returnedUser = new UserAccountLogin
         {
             Id = 5,
             Email = "test@gmail.com",
@@ -155,14 +155,14 @@ public class UserAuthenticationServiceTests
         var result = await _sut.VerifyUserAccountFromConformationToken(validToken);
         Assert.False(result.IsSuccess);
         Assert.Equal(ErrorType.BadRequest, result.Error.Type);
-        await _repository.DidNotReceive().UpdateAsync(Arg.Any<UserLogin>(), Arg.Is(true));
+        await _repository.DidNotReceive().UpdateAsync(Arg.Any<UserAccountLogin>(), Arg.Is(true));
     }
 
     [Fact]
     public async Task VerifyUser_VerifyResultSuccess()
     {
         var validToken = "ValidToken123";
-        var returnedUser = new UserLogin
+        var returnedUser = new UserAccountLogin
         {
             Id = 5,
             Email = "test@gmail.com",
@@ -170,7 +170,7 @@ public class UserAuthenticationServiceTests
         };
         _encryptionService.DecryptKey(TokenIdentifiers.EmailVerification, validToken).Returns(["5"]);
         _repository.GetSingleAsync(Arg.Is(5L)).Returns(returnedUser);
-        _repository.UpdateAsync(Arg.Any<UserLogin>(), Arg.Is(true)).Returns(returnedUser);
+        _repository.UpdateAsync(Arg.Any<UserAccountLogin>(), Arg.Is(true)).Returns(returnedUser);
 
 
         var result = await _sut.VerifyUserAccountFromConformationToken(validToken);

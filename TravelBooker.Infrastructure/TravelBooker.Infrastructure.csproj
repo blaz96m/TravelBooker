@@ -27,7 +27,6 @@
   <ItemGroup>
     <Folder Include="Common\Enums\" />
     <Folder Include="Common\UnitOfWork\" />
-    <Folder Include="Entities\" />
   </ItemGroup>
 
 </Project>

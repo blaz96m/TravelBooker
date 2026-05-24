@@ -2,7 +2,7 @@ using TravelBooker.Infrastructure.Common.Models;
 
 namespace TravelBooker.Infrastructure.Entities;
 
-public partial class UserLoginEntity : BaseEntity
+public partial class UserAccountLoginEntity : BaseEntity
 {
     public string Email { get; set; } = null!;
 

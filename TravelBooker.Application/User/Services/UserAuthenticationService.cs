@@ -15,23 +15,23 @@ using TravelBooker.Domain;
 namespace TravelBooker.Application.User.Services
 {
     public class UserAuthenticationService(
-        IUserLoginRepository userLoginRepository,
-        IPasswordHasher<UserLogin> passwordHasher,
+        IUserAccountLoginRepository UserAccountLoginRepository,
+        IPasswordHasher<UserAccountLogin> passwordHasher,
         IDataEncryptionService dataEncryptionService,
         ILoggerService loggerService,
         IEmailService emailService
         ) : IUserAuthenticationService
     {
-        private readonly IUserLoginRepository _userLoginRepository = userLoginRepository;
-        private readonly IPasswordHasher<UserLogin> _passwordHasher = passwordHasher;
+        private readonly IUserAccountLoginRepository _UserAccountLoginRepository = UserAccountLoginRepository;
+        private readonly IPasswordHasher<UserAccountLogin> _passwordHasher = passwordHasher;
         private readonly IDataEncryptionService _dataEncryptionService = dataEncryptionService;
         private readonly ILoggerService _loggerService = loggerService;
         private readonly IEmailService _emailService = emailService;
 
-        private string GenerateAccountVerificationLink(UserLogin userLoginData)
+        private string GenerateAccountVerificationLink(UserAccountLogin UserAccountLoginData)
         {
             var verificationToken = _dataEncryptionService.CreateTimeLimitedEncryptionKey(
-                TokenIdentifiers.EmailVerification, [userLoginData.Id.ToString()], TimeSpan.FromDays(1)
+                TokenIdentifiers.EmailVerification, [UserAccountLoginData.Id.ToString()], TimeSpan.FromDays(1)
                 );
             // ONLY A TEMPORARY LINK
             return $"http://localhost:8080/api/user-account/verify-conformation?verificationToken={verificationToken}";
@@ -49,26 +49,26 @@ namespace TravelBooker.Application.User.Services
 
         }
 
-        public async Task<Result> RegisterUser(UserLoginDto userLoginDto)
+        public async Task<Result> RegisterUser(UserAccountLoginDto UserAccountLoginDto)
         {
-            var userEmailExists = await _userLoginRepository.UserLoginDataExistsAsync(userLoginDto.Email);
+            var userEmailExists = await _UserAccountLoginRepository.UserAccountLoginDataExistsAsync(UserAccountLoginDto.Email);
             if (userEmailExists)
             {
                 return ResponseHelpers.GenerateFailedResult(ErrorType.Conflict, UserErrorMessages.UserEmailAlreadyExists);
             }
-            var mapper = new UserLoginDomainMapper();
-            var domainModel = mapper.ToDomain(userLoginDto);
+            var mapper = new UserAccountLoginDomainMapper();
+            var domainModel = mapper.ToDomain(UserAccountLoginDto);
 
             var hashedPassword = _passwordHasher.HashPassword(domainModel, domainModel.Password);
             domainModel.Password = hashedPassword;
 
-            UserLogin? createdUser;
+            UserAccountLogin? createdUser;
             string? conformationLink;
 
-            await using var transaction = await _userLoginRepository.BeginTransactionAsync();
+            await using var transaction = await _UserAccountLoginRepository.BeginTransactionAsync();
             try
             {
-                createdUser = await _userLoginRepository.CreateAsync(domainModel, true);
+                createdUser = await _UserAccountLoginRepository.CreateAsync(domainModel, true);
                 conformationLink = GenerateAccountVerificationLink(createdUser);
                 await transaction.CommitAsync();
 
@@ -103,19 +103,19 @@ namespace TravelBooker.Application.User.Services
             var userId = ParseUserIdFromDecryptedToken(userDetails, token);
 
 
-            var userLoginData = await _userLoginRepository.GetSingleAsync(userId, false);
-            if (userLoginData is null)
+            var UserAccountLoginData = await _UserAccountLoginRepository.GetSingleAsync(userId, false);
+            if (UserAccountLoginData is null)
             {
                 var message = $"User profile not found for specified verification token. User Profile Id: {userId}";
                 _loggerService.LogError(message);
                 throw new Exception(message);
             }
-            if (userLoginData.IsVerified)
+            if (UserAccountLoginData.IsVerified)
             {
                 return ResponseHelpers.GenerateFailedResult(ErrorType.BadRequest, UserErrorMessages.UserAlreadyVerified);
             }
-            userLoginData.IsVerified = true;
-            await _userLoginRepository.UpdateAsync(userLoginData, true);
+            UserAccountLoginData.IsVerified = true;
+            await _UserAccountLoginRepository.UpdateAsync(UserAccountLoginData, true);
             return Result.Success;
 
         }

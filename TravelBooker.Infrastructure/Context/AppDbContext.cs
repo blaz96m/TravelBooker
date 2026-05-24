@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using TravelBooker.Infrastructure.Entities;
@@ -16,7 +16,7 @@ public partial class AppDbContext : DbContext
     {
     }
 
-    public virtual DbSet<UserLoginEntity> UserLogins { get; set; }
+    public virtual DbSet<UserAccountLoginEntity> UserAccountLogins { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -26,7 +26,7 @@ public partial class AppDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<UserLoginEntity>(entity =>
+        modelBuilder.Entity<UserAccountLoginEntity>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("user_login_pkey");
 

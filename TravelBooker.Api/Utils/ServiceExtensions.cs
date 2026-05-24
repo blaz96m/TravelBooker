@@ -53,17 +53,17 @@ namespace TravelBooker.Api.Utils
 
         public static void RegisterEntityMappers(this IServiceCollection services)
         {
-            services.AddSingleton<IBaseEntityMapper<UserLogin, UserLoginEntity>, UserLoginEntityMapper>();
+            services.AddSingleton<IBaseEntityMapper<UserAccountLogin, UserAccountLoginEntity>, UserAccountLoginEntityMapper>();
         }
 
         public static void RegisterRepositories(this IServiceCollection services)
         {
-            services.AddScoped<IUserLoginRepository, UserLoginRepository>();
+            services.AddScoped<IUserAccountLoginRepository, UserAccountLoginRepository>();
         }
 
         public static void ConfigurePasswordHasher(this IServiceCollection services)
         {
-            services.AddScoped<IPasswordHasher<UserLogin>, PasswordHasher<UserLogin>>();
+            services.AddScoped<IPasswordHasher<UserAccountLogin>, PasswordHasher<UserAccountLogin>>();
         }
 
         public static void ConfigureAppSettings(this IServiceCollection services, IConfiguration configuration)
@@ -130,7 +130,7 @@ namespace TravelBooker.Api.Utils
 
         public static void RegisterValidators(this IServiceCollection services)
         {
-            services.AddValidatorsFromAssemblyContaining<UserLoginValidator>();
+            services.AddValidatorsFromAssemblyContaining<UserAccountLoginValidator>();
         }
 
         public static void ConfigureRateLimiting(this IServiceCollection services, IConfiguration configuration)

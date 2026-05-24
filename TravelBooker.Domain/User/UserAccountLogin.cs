@@ -1,6 +1,6 @@
 namespace TravelBooker.Domain
 {
-    public class UserLogin
+    public class UserAccountLogin
     {
         public long Id { get; set; }
         public string Email { get; set; }

@@ -2,7 +2,7 @@ using TravelBooker.Application.Common.Models.Request;
 
 namespace TravelBooker.Application.User.Filters
 {
-    public class UserLoginFilter : BaseFilter
+    public class UserAccountLoginFilter : BaseFilter
     {
         public string[] Emails { get; set; } = [];
     }
