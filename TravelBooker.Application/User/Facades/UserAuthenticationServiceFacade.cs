@@ -1,20 +1,46 @@
-using TravelBooker.Application.Common.Contracts.Persistence;
 using TravelBooker.Application.Common.Contracts.Services;
+using TravelBooker.Application.Common.Models;
+using TravelBooker.Application.Common.Models.Response;
+using TravelBooker.Application.User.Constants;
+using TravelBooker.Application.User.Contracts.Facades;
+using TravelBooker.Application.User.Contracts.Services;
+using TravelBooker.Application.User.Dto;
+using TravelBooker.Domain.User;
 
 namespace TravelBooker.Application.User.Facades
 {
-    public class UserAuthenticationServiceFacade
+    public class UserAuthenticationServiceFacade(
+        IUserAccountTokenService userAccountTokenService,
+        IEmailService emailService
+    ) : IUserAuthenticationServiceFacade
     {
-        private readonly ILoggerService _loggerService;
-        private readonly IEmailService _emailService;
-        public UserAuthenticationServiceFacade(ILoggerService loggerService, IEmailService emailService)
+        public async Task<string> CreateOrUpdateAccountVerificationTokenAsync(long userAccountLoginId)
         {
-            _loggerService = loggerService;
-            _emailService = emailService;
+            var tokenExpirationDate = DateTime.UtcNow.AddDays(1);
+            var userAccountTokenDto = new UserAccountTokenCreateDto
+            {
+                TokenSectionName = TokenIdentifiers.EmailVerification,
+                UserAccountLoginId = userAccountLoginId,
+                TokenType = UserAccountTokenType.EmailVerification,
+                ExpiryDate = tokenExpirationDate
+            };
+            return await userAccountTokenService.CreateOrUpdateUserTokenAsync(userAccountTokenDto);
         }
 
-        public IEmailService EmailService => _emailService;
+        public async Task<Result<string[]>> ResolveAccountVerificationTokenAsync(string token)
+            => await userAccountTokenService.ResolveUserTokenAsync(token, UserAccountTokenType.EmailVerification, TokenIdentifiers.EmailVerification);
 
-        public ILoggerService LoggerService => _loggerService;
+        public async Task<Result> SendAccountVerificationEmailAsync(string accountEmail, string verificationToken)
+        {
+            // ONLY A TEMPORARY LINK
+            var verificationLink = $"http://localhost:8080/api/user-account/verify-conformation?verificationToken={verificationToken}";
+            var emailToSend = new EmailDetails
+            {
+                Subject = "Account Verification",
+                HtmlBody = $"Please verify your account by clicking on the following link: {verificationLink}",
+                ToEmail = accountEmail
+            };
+            return await emailService.SendEmailAsync(emailToSend);
+        }
     }
 }

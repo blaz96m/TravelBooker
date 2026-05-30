@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.DataProtection;
 using System.Security.Cryptography;
 using TravelBooker.Application.Common.Contracts.Persistence;
+using TravelBooker.Application.Common.Extensions;
 
 namespace TravelBooker.Infrastructure.Common.Factories
 {
@@ -17,30 +18,54 @@ namespace TravelBooker.Infrastructure.Common.Factories
 
         private string[] DestructurePayloadFromToken(string token) => token.Split(tokenDetailsSeparator);
 
-        public string CreateEncryptionKey(string identifier, string[] tokenDetails)
+        private string CreateEncryptionKey(string identifier, string[] tokenDetails)
         {
             var protector = _dataProtector.CreateProtector(identifier);
             return protector.Protect(GenerateTokenPayload(tokenDetails));
         }
 
-        public string CreateTimeLimitedEncryptionKey(string identifier, string[] tokenDetails, TimeSpan expiresAfter)
+        private string CreateTimeLimitedEncryptionKey(string identifier, string[] tokenDetails, TimeSpan expiresAfter)
         {
             var protector = _dataProtector.CreateProtector(identifier).ToTimeLimitedDataProtector();
             return protector.Protect(GenerateTokenPayload(tokenDetails), expiresAfter);
         }
 
-        public string[]? DecryptKey(string identifier, string token)
+        public string[]? DecryptToken(string identifier, string token, bool isTimeLimited = false)
         {
             try
             {
-                var protector = _dataProtector.CreateProtector(identifier);
-                return DestructurePayloadFromToken(protector.Unprotect(token));
+                if (isTimeLimited)
+                {
+                    var protector = _dataProtector.CreateProtector(identifier).ToTimeLimitedDataProtector();
+                    return DestructurePayloadFromToken(protector.Unprotect(token));
+                }
+                else
+                {
+                    var protector = _dataProtector.CreateProtector(identifier);
+                    return DestructurePayloadFromToken(protector.Unprotect(token));
+                }
             }
             catch (CryptographicException)
             {
                 return null;
             }
+        }
 
+
+        public string CreateEncryptedToken(string sectionIdentifier, string primaryKey, string[]? additionalTokenPayload = null, DateTime? dateExpired = null)
+        {
+            string[] tokenPayload = [primaryKey];
+            if (additionalTokenPayload != null && !additionalTokenPayload.IsEmpty())
+            {
+                tokenPayload = [.. tokenPayload, .. additionalTokenPayload];
+            }
+            if (dateExpired != null)
+            {
+                var nowUtc = DateTime.UtcNow;
+                var tokenDuration = dateExpired.Value.Subtract(nowUtc);
+                return CreateTimeLimitedEncryptionKey(sectionIdentifier, tokenPayload, tokenDuration);
+            }
+            return CreateEncryptionKey(sectionIdentifier, tokenPayload);
         }
     }
 }

@@ -14,7 +14,10 @@ using TravelBooker.Infrastructure.Utils;
 
 namespace TravelBooker.Infrastructure.Common.Repositories
 {
-    public abstract class BaseRepository<TEntity, TDomain, TFilter>(AppDbContext context, IBaseEntityMapper<TDomain, TEntity> mapper) : IBaseRepository<TDomain>
+    public abstract class BaseRepository<TEntity, TDomain, TFilter>(
+        AppDbContext context,
+        IBaseEntityMapper<TDomain, TEntity> mapper
+        ) : IBaseRepository<TDomain>
         where TEntity : BaseEntity
         where TFilter : IBaseFilter
     {
@@ -60,10 +63,15 @@ namespace TravelBooker.Infrastructure.Common.Repositories
                 query = ApplySorting(query, sortOptions);
             }
 
+            if (!requestModel.Tracking)
+            {
+                query = query.AsNoTracking();
+            }
+
             return query;
         }
 
-        protected virtual IQueryable<TEntity> BuildQuery(RequestModel requestModel)
+        protected virtual IQueryable<TEntity> BuildQuery(IRequestModel requestModel)
         {
             IQueryable<TEntity> query = _context.Set<TEntity>();
             var embeds = requestModel.Embeds;
@@ -85,12 +93,18 @@ namespace TravelBooker.Infrastructure.Common.Repositories
             return query;
         }
 
-        protected virtual IQueryable<TEntity> BuildQuery(long id, bool track)
+        protected virtual IQueryable<TEntity> BuildQuery(long id, IRequestModel requestOptions)
         {
             IQueryable<TEntity> query = _context.Set<TEntity>();
             query = query.Where(x => x.Id == id);
 
-            if (!track)
+            if (!String.IsNullOrWhiteSpace(requestOptions.Embeds))
+            {
+                var embedList = requestOptions.Embeds.Split(",");
+                query = ApplyEmbeds(embedList, query);
+            }
+
+            if (!requestOptions.Tracking)
             {
                 query = query.AsNoTracking();
             }
@@ -134,50 +148,38 @@ namespace TravelBooker.Infrastructure.Common.Repositories
         }
 
 
-        public async Task<TDomain> CreateAsync(TDomain domainModel, bool commit)
+        public async Task<TDomain> CreateAsync(TDomain domainModel)
         {
             var entityModel = _entityMapper.ToEntity(domainModel);
             InitializeEntity(entityModel);
             await _context.AddAsync(entityModel);
-            if (commit)
-            {
-                await _context.SaveChangesAsync();
-            }
             return _entityMapper.ToDomain(entityModel);
         }
 
-        public async Task<bool> DeleteAsync(TDomain domain, bool commit)
+        public bool Delete(TDomain domain)
         {
             var entityModel = _entityMapper.ToEntity(domain);
             _context.Remove(entityModel);
-            if (commit)
-            {
-                await _context.SaveChangesAsync();
-            }
             return true;
         }
 
 
-        public async Task<IEnumerable<TDomain>> GetAllAsnyc(RequestModel requestModel, CancellationToken cancellationToken = default)
+        public async Task<IEnumerable<TDomain>> GetAllAsync(IRequestModel requestModel, CancellationToken cancellationToken = default)
         {
             var query = BuildQuery(requestModel);
             return await GetResultsAsync(query, null, cancellationToken);
         }
 
-        public async Task<TDomain?> GetSingleAsync(long id, bool track, CancellationToken cancellationToken = default)
+        public async Task<TDomain?> GetSingleAsync(long id, IRequestModel requestOptions, CancellationToken cancellationToken = default)
         {
-            var query = BuildQuery(id, track);
+            var query = BuildQuery(id, requestOptions);
             return await GetResultAsync(query, cancellationToken);
         }
 
-        public async Task<TDomain> UpdateAsync(TDomain domainModel, bool commit)
+        public TDomain Update(TDomain domainModel)
         {
             var entityModel = _entityMapper.ToEntity(domainModel);
             _context.Update(entityModel);
-            if (commit)
-            {
-                await _context.SaveChangesAsync();
-            }
             return _entityMapper.ToDomain(entityModel);
         }
 
@@ -187,6 +189,27 @@ namespace TravelBooker.Infrastructure.Common.Repositories
 
         public async Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default)
             => await _context.Database.BeginTransactionAsync(cancellationToken);
+
+        public async Task<TDomain> CreateAndSaveAsync(TDomain domainModel)
+        {
+            var createdEntity = await CreateAsync(domainModel);
+            await _context.SaveChangesAsync();
+            return createdEntity;
+        }
+
+        public async Task<TDomain> UpdateAndSaveAsync(TDomain domainModel)
+        {
+            var updatedEntity = Update(domainModel);
+            await _context.SaveChangesAsync();
+            return updatedEntity;
+        }
+
+        public async Task<bool> DeleteAndSaveAsync(TDomain domainModel)
+        {
+            Delete(domainModel);
+            await _context.SaveChangesAsync();
+            return true;
+        }
     }
 }
 

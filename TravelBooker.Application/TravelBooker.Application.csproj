@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <Folder Include="Common\Contracts\Response\" />
+    <Folder Include="User\Helpers\" />
   </ItemGroup>
 
   <ItemGroup>

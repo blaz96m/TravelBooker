@@ -28,6 +28,7 @@ namespace TravelBooker.Application.Common.Utils
                 ErrorType.Conflict => Error.Conflict(errorMessage, additionalData),
                 ErrorType.Unauthorized => Error.Unauthorized(errorMessage, additionalData),
                 ErrorType.BadRequest => Error.BadRequest(errorMessage, additionalData),
+                ErrorType.InternalError => Error.InternalError(errorMessage, additionalData),
                 _ => throw new Exception($"Unsupported error type provided when attempting to generate a failed Result: {errorType}")
             };
         }

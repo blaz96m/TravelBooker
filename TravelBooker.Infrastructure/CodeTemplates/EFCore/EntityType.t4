@@ -126,7 +126,7 @@ public partial class <#= EntityType.Name #>Entity : BaseEntity
             }
         }
 
-        var targetType = navigation.TargetEntityType.Name;
+        var targetType = navigation.TargetEntityType.Name + "Entity";
         if (navigation.IsCollection)
         {
 #>
@@ -157,7 +157,7 @@ public partial class <#= EntityType.Name #>Entity : BaseEntity
             }
         }
 #>
-    public virtual ICollection<<#= skipNavigation.TargetEntityType.Name #>> <#= skipNavigation.Name #> { get; set; } = new List<<#= skipNavigation.TargetEntityType.Name #>>();
+    public virtual ICollection<<#= skipNavigation.TargetEntityType.Name + "Entity" #>> <#= skipNavigation.Name #> { get; set; } = new List<<#= skipNavigation.TargetEntityType.Name + "Entity" #>>();
 <#
     }
 #>

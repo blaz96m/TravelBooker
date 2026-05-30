@@ -24,9 +24,4 @@
     <ProjectReference Include="..\TravelBooker.Domain\TravelBooker.Domain.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Common\Enums\" />
-    <Folder Include="Common\UnitOfWork\" />
-  </ItemGroup>
-
 </Project>

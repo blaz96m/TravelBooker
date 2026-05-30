@@ -1,7 +1,9 @@
 using FluentValidation;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using StackExchange.Redis;
 using System.Globalization;
 using System.Security.Cryptography.X509Certificates;
@@ -11,12 +13,14 @@ using TravelBooker.Application.Common.Contracts.Mapping;
 using TravelBooker.Application.Common.Contracts.Persistence;
 using TravelBooker.Application.Common.Contracts.Services;
 using TravelBooker.Application.Logging.Services;
+using TravelBooker.Application.User.Contracts.Facades;
 using TravelBooker.Application.User.Contracts.Repositories;
 using TravelBooker.Application.User.Contracts.Services;
 using TravelBooker.Application.User.Facades;
 using TravelBooker.Application.User.Services;
 using TravelBooker.Application.User.Validation;
 using TravelBooker.Domain;
+using TravelBooker.Domain.User;
 using TravelBooker.Infrastructure.Common.Factories;
 using TravelBooker.Infrastructure.Common.Services;
 using TravelBooker.Infrastructure.Context;
@@ -54,11 +58,13 @@ namespace TravelBooker.Api.Utils
         public static void RegisterEntityMappers(this IServiceCollection services)
         {
             services.AddSingleton<IBaseEntityMapper<UserAccountLogin, UserAccountLoginEntity>, UserAccountLoginEntityMapper>();
+            services.AddSingleton<IBaseEntityMapper<UserAccountToken, UserAccountTokenEntity>, UserAccountTokenEntityMapper>();
         }
 
         public static void RegisterRepositories(this IServiceCollection services)
         {
             services.AddScoped<IUserAccountLoginRepository, UserAccountLoginRepository>();
+            services.AddScoped<IUserAccountTokenRepository, UserAccountTokenRepository>();
         }
 
         public static void ConfigurePasswordHasher(this IServiceCollection services)
@@ -68,7 +74,6 @@ namespace TravelBooker.Api.Utils
 
         public static void ConfigureAppSettings(this IServiceCollection services, IConfiguration configuration)
         {
-            services.Configure<SmtpConfig>(configuration.GetSection("SmtpSettings"));
             services.AddOptions<SmtpConfig>()
                 .Configure(opt =>
                 {
@@ -78,6 +83,16 @@ namespace TravelBooker.Api.Utils
                     opt.Username = configuration["SMTP:UserName"]!;
                     opt.FromEmail = configuration["SMTP:FromEmail"]!;
                     opt.Password = configuration["SMTP:Password"]!;
+                })
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
+
+            services.AddOptions<JwtConfig>()
+                .Configure(opt =>
+                {
+                    opt.ValidIssuer = configuration["JWT:ValidIssuer"]!;
+                    opt.ValidAudience = configuration["JWT:ValidAudience"]!;
+                    opt.PrivateKey = configuration["JWT:Secret"]!;
                 })
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
@@ -120,8 +135,9 @@ namespace TravelBooker.Api.Utils
 
         public static void RegisterUserServices(this IServiceCollection services)
         {
-            services.AddScoped<UserAuthenticationServiceFacade>();
+            services.AddScoped<IUserAuthenticationServiceFacade, UserAuthenticationServiceFacade>();
             services.AddScoped<IUserAuthenticationService, UserAuthenticationService>();
+            services.AddScoped<IUserAccountTokenService, UserAccountTokenService>();
         }
         public static void RegisterServices(this IServiceCollection services)
         {
@@ -169,6 +185,31 @@ namespace TravelBooker.Api.Utils
                         SegmentsPerWindow = sensitiveLimit.GetValue<int>("SegmentsPerWindow")
                     });
                 });
+            });
+        }
+
+        public static void ConfigureJWT(this IServiceCollection services, IConfiguration configuration)
+        {
+            var jwtIssuer = configuration["JWT:ValidIssuer"];
+            var jwtAudience = configuration["JWT:ValidAudience"];
+
+            services.AddAuthentication(opt =>
+            {
+                opt.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                opt.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            })
+            .AddJwtBearer(jwtOptions =>
+            {
+                jwtOptions.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidAudience = jwtAudience,
+                    ValidIssuer = jwtIssuer
+                };
+                jwtOptions.MapInboundClaims = false;
             });
         }
     }

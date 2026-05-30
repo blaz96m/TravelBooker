@@ -6,6 +6,9 @@ namespace TravelBooker.Application.User.Constants
 
         public const string UserAlreadyVerified = "User is already veified";
 
+        public const string TokenExpired = "User token expired";
+
+
         public const string UserRegistrationVerificationTokenExpired = "The verification token has expired!";
 
         public const string PasswordToShort = "Password must be at least 6 characters long";
@@ -13,6 +16,11 @@ namespace TravelBooker.Application.User.Constants
         public const string PasswordNumericSymbolMissing = "Password must contain at least one numeric symbol";
 
         public const string PasswordUpercaseCharMissing = "Password must contain at least one uppercase character!";
+
+        public const string ExpiredTokenStillPresent = "Expired token still present in the database!";
+
+
+        public static string TokenEntryNotFound(string userId, string tokenType) => $"Token of type: {tokenType} was not found for user id: {userId}";
 
         public static string PasswordMissingSpecialChar(string specialCharacters) => $"Password must contain at least one special character: '{specialCharacters}'";
     }

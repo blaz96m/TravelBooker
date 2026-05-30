@@ -1,19 +1,25 @@
 using Microsoft.EntityFrameworkCore.Storage;
-using TravelBooker.Application.Common.Models.Request;
+using TravelBooker.Application.Common.Contracts.Request;
 
 namespace TravelBooker.Application.Common.Contracts.Persistence
 {
     public interface IBaseRepository<TDomain>
     {
-        Task<IEnumerable<TDomain>> GetAllAsnyc(RequestModel requestModel, CancellationToken cancellationToken = default);
+        Task<IEnumerable<TDomain>> GetAllAsync(IRequestModel requestModel, CancellationToken cancellationToken = default);
 
-        Task<TDomain?> GetSingleAsync(long id, bool track = false, CancellationToken cancellationToken = default);
+        Task<TDomain?> GetSingleAsync(long id, IRequestModel requestOptions, CancellationToken cancellationToken = default);
 
-        Task<TDomain> CreateAsync(TDomain domainModel, bool commit);
+        Task<TDomain> CreateAsync(TDomain domainModel);
 
-        Task<TDomain> UpdateAsync(TDomain domainModel, bool commit);
+        Task<TDomain> CreateAndSaveAsync(TDomain domainModel);
 
-        Task<bool> DeleteAsync(TDomain domainModel, bool commit);
+        TDomain Update(TDomain domain);
+
+        Task<TDomain> UpdateAndSaveAsync(TDomain domainModel);
+
+        bool Delete(TDomain domainModel);
+
+        Task<bool> DeleteAndSaveAsync(TDomain domainModel);
 
         Task SaveAsync(CancellationToken cancellationToken = default);
 

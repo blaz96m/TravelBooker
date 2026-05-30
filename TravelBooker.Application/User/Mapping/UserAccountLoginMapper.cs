@@ -5,14 +5,14 @@ using TravelBooker.Domain;
 namespace TravelBooker.Application.User.Mapping
 {
     [Mapper]
-    public partial class UserAccountLoginDomainMapper()
+    public static partial class UserAccountLoginDomainMapper
     {
         [MapperIgnoreTarget(nameof(UserAccountLogin.Id))]
         [MapperIgnoreTarget(nameof(UserAccountLogin.DateCreated))]
         [MapperIgnoreTarget(nameof(UserAccountLogin.DateUpdated))]
         [MapperIgnoreTarget(nameof(UserAccountLogin.IsVerified))]
         [MapperIgnoreTarget(nameof(UserAccountLogin.IsDeactivationNotificationSent))]
-        public partial UserAccountLogin ToDomain(UserAccountLoginDto UserAccountLoginCreateDto);
+        public static partial UserAccountLogin ToDomain(UserAccountLoginDto UserAccountLoginCreateDto);
 
     }
 
