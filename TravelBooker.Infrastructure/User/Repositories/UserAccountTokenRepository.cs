@@ -1,5 +1,6 @@
 using TravelBooker.Application.Common.Contracts.Mapping;
 using TravelBooker.Application.Common.Contracts.Request;
+using TravelBooker.Application.User.Constants;
 using TravelBooker.Application.User.Contracts.Repositories;
 using TravelBooker.Application.User.Filters;
 using TravelBooker.Domain.User;
@@ -16,8 +17,7 @@ namespace TravelBooker.Infrastructure.User.Repositories
         IUserAccountTokenRepository
     {
 
-        private const string UserLoginEmbedPath = $"{nameof(UserAccountTokenEntity.UserAccountLogin)}";
-        protected override string[] AllowedEmbeds => [UserLoginEmbedPath];
+        protected override string[] AllowedEmbeds => [UserAccountTokenEmbedKeys.UserLogin];
 
         public async Task<IEnumerable<UserAccountToken>> FindTokenEntryAsync(IRequestModel<UserAccountTokenFilter> requestOptions)
         {

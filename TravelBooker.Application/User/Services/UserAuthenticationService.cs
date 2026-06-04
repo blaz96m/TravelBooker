@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using System.Text;
 using TravelBooker.Application.Common.Config;
 using TravelBooker.Application.Common.Contracts.Persistence;
@@ -13,6 +15,7 @@ using TravelBooker.Application.User.Contracts.Facades;
 using TravelBooker.Application.User.Contracts.Repositories;
 using TravelBooker.Application.User.Contracts.Services;
 using TravelBooker.Application.User.Dto;
+using TravelBooker.Application.User.Filters;
 using TravelBooker.Application.User.Mapping;
 using TravelBooker.Domain;
 
@@ -27,6 +30,41 @@ namespace TravelBooker.Application.User.Services
         ) : IUserAuthenticationService
     {
 
+        public async Task<Result<UserAccountLogin>> TryGetUserFromCredentialsAsync(UserAccountLoginDto loginCredentials)
+        {
+            var userLoginFilter = new UserAccountLoginFilter
+            {
+                Emails = [loginCredentials.Email]
+            };
+
+            var requestOptions = new RequestModel<UserAccountLoginFilter>
+            {
+                Filter = userLoginFilter,
+                Embeds = [UserAccountLoginEmbedKeys.LoginRolesWithRole]
+            };
+
+            var userLoginData = (await userAccountLoginRepository.FindUserAccountLoginDataAsync(requestOptions)).FirstOrDefault();
+
+            if (userLoginData is null || !IsValidPassword(userLoginData, loginCredentials.Password))
+            {
+                return ResponseHelpers.GenerateFailedResult<UserAccountLogin>(ErrorType.Unauthorized, UserErrorMessages.InvalidLoginCredentials);
+            }
+
+            if (!userLoginData.IsVerified)
+            {
+                return ResponseHelpers.GenerateFailedResult<UserAccountLogin>(ErrorType.Unauthorized, UserErrorMessages.UnverifiedUserLoginAttempt);
+            }
+
+            return Result<UserAccountLogin>.Success(userLoginData);
+
+        }
+
+        private bool IsValidPassword(UserAccountLogin userAccountLoginData, string providedPassword)
+        {
+            PasswordVerificationResult result = passwordHasher.VerifyHashedPassword(userAccountLoginData, userAccountLoginData.Password, providedPassword);
+            return result == PasswordVerificationResult.Success;
+        }
+
         private SigningCredentials GetSigningCredentials()
         {
             var key = Encoding.UTF8.GetBytes(jwtConfig.Value.PrivateKey);
@@ -34,20 +72,56 @@ namespace TravelBooker.Application.User.Services
 
             return new SigningCredentials(secret, SecurityAlgorithms.HmacSha256);
         }
-        /*
-        public Task<string> CreateToken()
+
+        public string CreateToken(UserAccountLogin userAccountLoginData)
         {
             var signingCredentials = GetSigningCredentials();
-        }*/
+            var claims = GetTokenClaims(userAccountLoginData);
+            var tokenOptions = GenerateTokenOptions(signingCredentials, claims);
 
-        public async Task<Result> RegisterUser(UserAccountLoginDto UserAccountLoginDto)
+            return new JwtSecurityTokenHandler().WriteToken(tokenOptions);
+        }
+
+        private List<Claim> GetTokenClaims(UserAccountLogin userAccountLoginData)
         {
-            var userEmailExists = await userAccountLoginRepository.UserAccountLoginDataExistsAsync(UserAccountLoginDto.Email);
+            List<Claim> claims = [
+                new Claim(type: "Account_Login_Id", value: userAccountLoginData.Id.ToString())
+            ];
+            var userRoles = userAccountLoginData.UserAccountLoginRoles;
+            if (userRoles is not null)
+            {
+                foreach (var role in userRoles)
+                {
+                    claims.Add(new Claim(type: "Role_Id", role.UserAccountRoleId.ToString()));
+                }
+            }
+            return claims;
+        }
+
+        private JwtSecurityToken GenerateTokenOptions(SigningCredentials signingCredentials, List<Claim> claims)
+        {
+            var jwtSettings = jwtConfig.Value;
+
+            return new JwtSecurityToken
+            (
+                signingCredentials: signingCredentials,
+                claims: claims,
+                expires: DateTime.UtcNow.AddMinutes(Convert.ToDouble(jwtSettings.Duration)),
+                issuer: jwtSettings.ValidIssuer,
+                audience: jwtSettings.ValidAudience
+            );
+
+        }
+
+
+        public async Task<Result> RegisterUser(UserAccountRegisterDto registerDto)
+        {
+            var userEmailExists = await userAccountLoginRepository.UserAccountLoginDataExistsAsync(registerDto.Email);
             if (userEmailExists)
             {
                 return ResponseHelpers.GenerateFailedResult(ErrorType.Conflict, UserErrorMessages.UserEmailAlreadyExists);
             }
-            var domainModel = UserAccountLoginDomainMapper.ToDomain(UserAccountLoginDto);
+            var domainModel = UserAccountLoginDomainMapper.ToDomain(registerDto);
 
             var hashedPassword = passwordHasher.HashPassword(domainModel, domainModel.Password);
             domainModel.Password = hashedPassword;
@@ -81,7 +155,7 @@ namespace TravelBooker.Application.User.Services
             return Result.Success;
         }
 
-        public async Task<Result> VerifyUserAccountFromConformationToken(string token)
+        public async Task<Result> VerifyUserAccountFromConfirmationToken(string token)
         {
             await using var transaction = await userAccountLoginRepository.BeginTransactionAsync();
             try

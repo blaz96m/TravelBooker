@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using StackExchange.Redis;
 using System.Globalization;
+using System.Text;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading.RateLimiting;
 using TravelBooker.Application.Common.Config;
@@ -94,6 +95,7 @@ namespace TravelBooker.Api.Utils
                     opt.ValidIssuer = configuration["JWT:ValidIssuer"]!;
                     opt.ValidAudience = configuration["JWT:ValidAudience"]!;
                     opt.PrivateKey = configuration["JWT:Secret"]!;
+                    opt.Duration = configuration["JWT:Duration"]!;
                 })
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
@@ -195,6 +197,7 @@ namespace TravelBooker.Api.Utils
         {
             var jwtIssuer = configuration["JWT:ValidIssuer"];
             var jwtAudience = configuration["JWT:ValidAudience"];
+            var jwtSecret = configuration["JWT:Secret"]!;
 
             services.AddAuthentication(opt =>
             {
@@ -210,7 +213,8 @@ namespace TravelBooker.Api.Utils
                     ValidateLifetime = true,
                     ValidateIssuerSigningKey = true,
                     ValidAudience = jwtAudience,
-                    ValidIssuer = jwtIssuer
+                    ValidIssuer = jwtIssuer,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
                 };
                 jwtOptions.MapInboundClaims = false;
             });

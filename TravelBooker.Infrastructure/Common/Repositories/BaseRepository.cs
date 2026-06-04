@@ -68,17 +68,20 @@ namespace TravelBooker.Infrastructure.Common.Repositories
             return query;
         }
 
-        private void ValidateEmbed(string embedProperty)
+        private string ResolveEmbedProp(string embedProperty)
         {
             {
                 if (AllowedEmbeds.IsEmpty())
                 {
-                    return;
+                    return String.Empty;
                 }
-                if (!AllowedEmbeds.Contains(embedProperty))
+                var embedKey = AllowedEmbeds.FirstOrDefault(x => x.Equals(embedProperty, StringComparison.InvariantCultureIgnoreCase));
+                if (String.IsNullOrWhiteSpace(embedKey))
                 {
                     throw new ArgumentException($"The embed key: {embedProperty} is not valid for entity type: {typeof(TEntity).Name}");
                 }
+
+                return embedKey;
             }
 
         }
@@ -87,8 +90,11 @@ namespace TravelBooker.Infrastructure.Common.Repositories
         {
             foreach (var embedProperty in embedList)
             {
-                ValidateEmbed(embedProperty);
-                query = ApplyEmbed(embedProperty, query);
+                var resolvedEmbedKey = ResolveEmbedProp(embedProperty);
+                if (!String.IsNullOrWhiteSpace(resolvedEmbedKey))
+                {
+                    query = ApplyEmbed(resolvedEmbedKey, query);
+                }
             }
             return query;
         }

@@ -19,6 +19,10 @@ namespace TravelBooker.Application.User.Constants
 
         public const string ExpiredTokenStillPresent = "Expired token still present in the database!";
 
+        public const string InvalidLoginCredentials = "Invalid login credentials!";
+
+        public const string UnverifiedUserLoginAttempt = "Your email address has not been verified. Please verify your account before signing in.";
+
 
         public static string TokenEntryNotFound(string userId, string tokenType) => $"Token of type: {tokenType} was not found for user id: {userId}";
 

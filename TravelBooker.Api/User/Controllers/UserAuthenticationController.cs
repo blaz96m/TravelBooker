@@ -12,18 +12,44 @@ namespace TravelBooker.Api.User.Controllers
     public class UserAuthenticationController : BaseController
     {
         private readonly IUserAuthenticationService _userAuthenticationService;
-        private readonly IValidator<UserAccountLoginDto> _UserAccountLoginValidator;
+        private readonly IValidator<UserAccountLoginDto> _userAccountLoginValidator;
+        private readonly IValidator<UserAccountRegisterDto> _userAccountRegistrationValidator;
 
-        public UserAuthenticationController(IUserAuthenticationService userAuhenticationService, IValidator<UserAccountLoginDto> UserAccountLoginValidator)
+        public UserAuthenticationController(
+            IUserAuthenticationService userAuthenticationService,
+            IValidator<UserAccountLoginDto> userAccountLoginValidator,
+            IValidator<UserAccountRegisterDto> userAccountRegistrationValidator)
         {
-            _userAuthenticationService = userAuhenticationService;
-            _UserAccountLoginValidator = UserAccountLoginValidator;
+            _userAuthenticationService = userAuthenticationService;
+            _userAccountLoginValidator = userAccountLoginValidator;
+            _userAccountRegistrationValidator = userAccountRegistrationValidator;
+        }
+
+        [HttpPost("login")]
+        public async Task<IActionResult> LoginUserAsync(UserAccountLoginDto loginRequest)
+        {
+            var validationResult = _userAccountLoginValidator.Validate(loginRequest);
+            if (!validationResult.IsValid)
+            {
+                return ProcessInvalidPayload(validationResult);
+            }
+            var userLoginDataResult = await _userAuthenticationService.TryGetUserFromCredentialsAsync(loginRequest);
+            if (!userLoginDataResult.IsSuccess)
+            {
+                return ProcessError(userLoginDataResult.Error);
+            }
+            var jwt = _userAuthenticationService.CreateToken(userLoginDataResult.Value!);
+
+            return Ok(new
+            {
+                Token = jwt
+            });
         }
 
         [HttpPost("register")]
-        public async Task<IActionResult> RegisterUser(UserAccountLoginDto registerRequest)
+        public async Task<IActionResult> RegisterUserAsync(UserAccountRegisterDto registerRequest)
         {
-            var validationResult = _UserAccountLoginValidator.Validate(registerRequest);
+            var validationResult = _userAccountRegistrationValidator.Validate(registerRequest);
             if (!validationResult.IsValid)
             {
                 return ProcessInvalidPayload(validationResult);
@@ -32,10 +58,10 @@ namespace TravelBooker.Api.User.Controllers
             return result.Resolve(() => Created(), ProcessError);
         }
 
-        [HttpGet("verify-conformation")]
-        public async Task<IActionResult> VerifyUser(string verificationToken)
+        [HttpGet("verify-confirmation")]
+        public async Task<IActionResult> VerifyUserAsync(string verificationToken)
         {
-            var result = await _userAuthenticationService.VerifyUserAccountFromConformationToken(verificationToken);
+            var result = await _userAuthenticationService.VerifyUserAccountFromConfirmationToken(verificationToken);
             return result.Resolve(() => Ok(), ProcessError);
         }
     }

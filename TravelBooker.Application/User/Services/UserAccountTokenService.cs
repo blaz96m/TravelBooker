@@ -106,7 +106,7 @@ namespace TravelBooker.Application.User.Services
 
         private async Task ExpireToken(UserAccountToken userAccountToken)
         {
-            userAccountToken.Token = "";
+            userAccountToken.Token = null;
             userAccountToken.ExpiryDate = null;
             await repository.UpdateAndSaveAsync(userAccountToken);
         }

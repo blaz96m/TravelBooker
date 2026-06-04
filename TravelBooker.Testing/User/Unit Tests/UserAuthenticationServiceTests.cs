@@ -27,7 +27,7 @@ public class UserAuthenticationServiceTests
     private const string GeneratedToken = "token123";
     private const string HashedPassword = "hashed";
 
-    private static UserAccountLoginDto DefaultDto() => new() { Email = "fresh@example.com", Password = "Password1!" };
+    private static UserAccountRegisterDto DefaultDto() => new() { Email = "fresh@example.com", Password = "Password1!" };
     private static UserAccountLogin DefaultDomainModel() => new() { Id = 1, Email = "fresh@example.com", Password = HashedPassword };
 
     public UserAuthenticationServiceTests()
@@ -44,13 +44,14 @@ public class UserAuthenticationServiceTests
         {
             PrivateKey = "test-key-that-is-long-enough-for-hmac",
             ValidIssuer = "test-issuer",
-            ValidAudience = "test-audience"
+            ValidAudience = "test-audience",
+            Duration = "10"
         });
 
         _sut = new UserAuthenticationService(_repository, _passwordHasher, _loggerService, _facade, jwtConfig);
     }
 
-    private void ConfigureRegisterSuccess(UserAccountLoginDto dto, UserAccountLogin createdUser)
+    private void ConfigureRegisterSuccess(UserAccountRegisterDto dto, UserAccountLogin createdUser)
     {
         _repository.UserAccountLoginDataExistsAsync(dto.Email).Returns(false);
         _passwordHasher.HashPassword(Arg.Any<UserAccountLogin>(), Arg.Any<string>()).Returns(HashedPassword);
@@ -62,7 +63,7 @@ public class UserAuthenticationServiceTests
     [Fact]
     public async Task RegisterUser_WhenEmailAlreadyExists_ReturnsConflictResult()
     {
-        var dto = new UserAccountLoginDto { Email = "existing@example.com", Password = "Password1!" };
+        var dto = new UserAccountRegisterDto { Email = "existing@example.com", Password = "Password1!" };
         _repository.UserAccountLoginDataExistsAsync(dto.Email).Returns(true);
 
         var result = await _sut.RegisterUser(dto);
@@ -145,7 +146,7 @@ public class UserAuthenticationServiceTests
         _facade.ResolveAccountVerificationTokenAsync(token)
             .Returns(Result<string[]>.Failure(Error.NotFound("Token expired")));
 
-        var result = await _sut.VerifyUserAccountFromConformationToken(token);
+        var result = await _sut.VerifyUserAccountFromConfirmationToken(token);
 
         Assert.False(result.IsSuccess);
         await _repository.DidNotReceive().GetSingleAsync(Arg.Any<long>(), Arg.Any<IRequestModel>());
@@ -159,7 +160,7 @@ public class UserAuthenticationServiceTests
         _facade.ResolveAccountVerificationTokenAsync(token).Returns(Result<string[]>.Success(["5"]));
         _repository.GetSingleAsync(5L, Arg.Any<IRequestModel>()).Returns(user);
 
-        var result = await _sut.VerifyUserAccountFromConformationToken(token);
+        var result = await _sut.VerifyUserAccountFromConfirmationToken(token);
 
         Assert.True(result.IsSuccess);
         Assert.True(user.IsVerified);

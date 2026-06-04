@@ -33,7 +33,7 @@ namespace TravelBooker.Application.User.Facades
         public async Task<Result> SendAccountVerificationEmailAsync(string accountEmail, string verificationToken)
         {
             // ONLY A TEMPORARY LINK
-            var verificationLink = $"http://localhost:8080/api/user-account/verify-conformation?verificationToken={verificationToken}";
+            var verificationLink = $"http://localhost:8080/api/user-account/verify-confirmation?verificationToken={verificationToken}";
             var emailToSend = new EmailDetails
             {
                 Subject = "Account Verification",

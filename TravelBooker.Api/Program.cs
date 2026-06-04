@@ -39,6 +39,7 @@ namespace TravelBooker.Api
             builder.Services.RegisterUserServices();
             builder.Services.RegisterValidators();
             builder.Services.ConfigureRateLimiting(builder.Configuration);
+            builder.Services.ConfigureJWT(builder.Configuration);
             builder.Services.AddControllers();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
@@ -51,22 +52,18 @@ namespace TravelBooker.Api
                 app.MapOpenApi();
             }
 
-            app.UseCors("CorsPolicy");
-
-            app.UseHttpsRedirection();
-
-            app.UseStaticFiles();
-
+            app.UsePathBase("/api");
             app.UseForwardedHeaders(new ForwardedHeadersOptions
             {
                 ForwardedHeaders = ForwardedHeaders.All
             });
-
-            app.UseRateLimiter();
-
-            app.UseAuthorization();
-            app.UsePathBase("/api");
+            app.UseHttpsRedirection();
+            app.UseStaticFiles();
+            app.UseCors("CorsPolicy");
             app.UseRouting();
+            app.UseRateLimiter();
+            app.UseAuthentication();
+            app.UseAuthorization();
             app.MapControllers();
 
             using (var scope = app.Services.CreateScope())

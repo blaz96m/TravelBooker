@@ -8,7 +8,7 @@ namespace TravelBooker.Application.User.Contracts.Facades
 
         Task<Result<string[]>> ResolveAccountVerificationTokenAsync(string token);
 
-        Task<Result> SendAccountVerificationEmailAsync(string accountEmail, string conformationLink);
+        Task<Result> SendAccountVerificationEmailAsync(string accountEmail, string confirmationLink);
 
     }
 }

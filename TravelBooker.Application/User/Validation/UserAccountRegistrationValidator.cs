@@ -5,12 +5,12 @@ using TravelBooker.Application.User.Dto;
 
 namespace TravelBooker.Application.User.Validation
 {
-    public class UserAccountLoginValidator : AbstractValidator<UserAccountLoginDto>
+    public class UserAccountRegistrationValidator : AbstractValidator<UserAccountRegisterDto>
     {
         public const int MinimunPasswordLength = 6;
 
         public const string SpecialCharacters = "!@#$%^&*()";
-        public UserAccountLoginValidator()
+        public UserAccountRegistrationValidator()
         {
             RuleFor(x => x.Email)
                 .NotEmpty()
@@ -36,5 +36,6 @@ namespace TravelBooker.Application.User.Validation
 
         public static bool SpecialCharacterExists(string password) => password.Any(ch => SpecialCharacters.Contains(ch));
     }
+
 }
 

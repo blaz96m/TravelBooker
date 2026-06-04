@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using TravelBooker.Application.Common.Contracts.Mapping;
 using TravelBooker.Application.Common.Contracts.Request;
 using TravelBooker.Application.Common.Extensions;
+using TravelBooker.Application.User.Constants;
 using TravelBooker.Application.User.Contracts.Repositories;
 using TravelBooker.Application.User.Filters;
 using TravelBooker.Domain;
@@ -15,16 +16,10 @@ namespace TravelBooker.Infrastructure.User.Repositories
     public sealed class UserAccountLoginRepository(AppDbContext context, IBaseEntityMapper<UserAccountLogin, UserAccountLoginEntity> mapper)
         : BaseRepository<UserAccountLoginEntity, UserAccountLogin, UserAccountLoginFilter>(context, mapper), IUserAccountLoginRepository
     {
-        private const string TokensEmbedPath = nameof(UserAccountLoginEntity.UserAccountTokens);
-        private const string LoginRolesEmbedPath = nameof(UserAccountLoginEntity.UserAccountLoginRoles);
-        private const string LoginRolesWithRoleEmbedPath = $"{LoginRolesEmbedPath}.{nameof(UserAccountLoginRoleEntity.UserAccountRole)}";
-
-        protected override string[] AllowedEmbeds { get; } =
+        protected override string[] AllowedEmbeds =>
         [
-            TokensEmbedPath,
-            LoginRolesEmbedPath,
-            LoginRolesWithRoleEmbedPath,
-
+            UserAccountLoginEmbedKeys.Tokens,
+            UserAccountLoginEmbedKeys.LoginRolesWithRole,
         ];
 
         protected override IQueryable<UserAccountLoginEntity> ApplyFilter(UserAccountLoginFilter filter, IQueryable<UserAccountLoginEntity> query)

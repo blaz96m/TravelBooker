@@ -3,14 +3,14 @@ using TravelBooker.Application.User.Validation;
 
 namespace TravelBooker.Testing.User.Validation;
 
-public class UserAccountLoginValidatorTests
+public class UserAccountRegisterDtoValidatorTests
 {
-    private readonly UserAccountLoginValidator _validator = new();
+    private readonly UserAccountRegistrationValidator _validator = new();
 
     [Fact]
     public void Validate_WithValidEmailAndPassword_Passes()
     {
-        var dto = new UserAccountLoginDto { Email = "user@example.com", Password = "Password1!" };
+        var dto = new UserAccountRegisterDto { Email = "user@example.com", Password = "Password1!" };
 
         var result = _validator.Validate(dto);
 
@@ -23,67 +23,67 @@ public class UserAccountLoginValidatorTests
     [InlineData("@nodomain.com")]
     public void Validate_WithInvalidEmail_FailsOnEmailProperty(string email)
     {
-        var dto = new UserAccountLoginDto { Email = email, Password = "Password1!" };
+        var dto = new UserAccountRegisterDto { Email = email, Password = "Password1!" };
 
         var result = _validator.Validate(dto);
 
         Assert.False(result.IsValid);
-        Assert.Contains(result.Errors, e => e.PropertyName == nameof(UserAccountLoginDto.Email));
+        Assert.Contains(result.Errors, e => e.PropertyName == nameof(UserAccountRegisterDto.Email));
     }
 
     [Fact]
     public void Validate_WithEmptyPassword_FailsOnPasswordProperty()
     {
-        var dto = new UserAccountLoginDto { Email = "user@example.com", Password = "" };
+        var dto = new UserAccountRegisterDto { Email = "user@example.com", Password = "" };
 
         var result = _validator.Validate(dto);
 
         Assert.False(result.IsValid);
-        Assert.Contains(result.Errors, e => e.PropertyName == nameof(UserAccountLoginDto.Password));
+        Assert.Contains(result.Errors, e => e.PropertyName == nameof(UserAccountRegisterDto.Password));
     }
 
     [Fact]
     public void Validate_WithPasswordTooShort_Fails()
     {
-        var dto = new UserAccountLoginDto { Email = "user@example.com", Password = "Ab1!" };
+        var dto = new UserAccountRegisterDto { Email = "user@example.com", Password = "Ab1!" };
 
         var result = _validator.Validate(dto);
 
         Assert.False(result.IsValid);
-        Assert.Contains(result.Errors, e => e.PropertyName == nameof(UserAccountLoginDto.Password));
+        Assert.Contains(result.Errors, e => e.PropertyName == nameof(UserAccountRegisterDto.Password));
     }
 
     [Fact]
     public void Validate_WithPasswordMissingUppercase_Fails()
     {
-        var dto = new UserAccountLoginDto { Email = "user@example.com", Password = "password1!" };
+        var dto = new UserAccountRegisterDto { Email = "user@example.com", Password = "password1!" };
 
         var result = _validator.Validate(dto);
 
         Assert.False(result.IsValid);
-        Assert.Contains(result.Errors, e => e.PropertyName == nameof(UserAccountLoginDto.Password));
+        Assert.Contains(result.Errors, e => e.PropertyName == nameof(UserAccountRegisterDto.Password));
     }
 
     [Fact]
     public void Validate_WithPasswordMissingDigit_Fails()
     {
-        var dto = new UserAccountLoginDto { Email = "user@example.com", Password = "Password!" };
+        var dto = new UserAccountRegisterDto { Email = "user@example.com", Password = "Password!" };
 
         var result = _validator.Validate(dto);
 
         Assert.False(result.IsValid);
-        Assert.Contains(result.Errors, e => e.PropertyName == nameof(UserAccountLoginDto.Password));
+        Assert.Contains(result.Errors, e => e.PropertyName == nameof(UserAccountRegisterDto.Password));
     }
 
     [Fact]
     public void Validate_WithPasswordMissingSpecialChar_Fails()
     {
-        var dto = new UserAccountLoginDto { Email = "user@example.com", Password = "Password1" };
+        var dto = new UserAccountRegisterDto { Email = "user@example.com", Password = "Password1" };
 
         var result = _validator.Validate(dto);
 
         Assert.False(result.IsValid);
-        Assert.Contains(result.Errors, e => e.PropertyName == nameof(UserAccountLoginDto.Password));
+        Assert.Contains(result.Errors, e => e.PropertyName == nameof(UserAccountRegisterDto.Password));
     }
 
     [Theory]
@@ -94,7 +94,7 @@ public class UserAccountLoginValidatorTests
     [InlineData("abc123", false)]
     public void SpecialCharacterExists_ReturnsExpectedResult(string input, bool expected)
     {
-        var result = UserAccountLoginValidator.SpecialCharacterExists(input);
+        var result = UserAccountRegistrationValidator.SpecialCharacterExists(input);
 
         Assert.Equal(expected, result);
     }

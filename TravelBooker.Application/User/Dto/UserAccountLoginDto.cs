@@ -1,6 +1,6 @@
 namespace TravelBooker.Application.User.Dto
 {
-    public class UserAccountLoginDto
+    public record UserAccountLoginDto
     {
         public string Email { get; set; } = string.Empty;
 
