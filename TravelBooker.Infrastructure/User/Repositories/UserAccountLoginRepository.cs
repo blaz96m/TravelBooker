@@ -15,10 +15,17 @@ namespace TravelBooker.Infrastructure.User.Repositories
     public sealed class UserAccountLoginRepository(AppDbContext context, IBaseEntityMapper<UserAccountLogin, UserAccountLoginEntity> mapper)
         : BaseRepository<UserAccountLoginEntity, UserAccountLogin, UserAccountLoginFilter>(context, mapper), IUserAccountLoginRepository
     {
-        protected override IQueryable<UserAccountLoginEntity> ApplyEmbeds(string[] embeds, IQueryable<UserAccountLoginEntity> query)
-        {
-            return query;
-        }
+        private const string TokensEmbedPath = nameof(UserAccountLoginEntity.UserAccountTokens);
+        private const string LoginRolesEmbedPath = nameof(UserAccountLoginEntity.UserAccountLoginRoles);
+        private const string LoginRolesWithRoleEmbedPath = $"{LoginRolesEmbedPath}.{nameof(UserAccountLoginRoleEntity.UserAccountRole)}";
+
+        protected override string[] AllowedEmbeds { get; } =
+        [
+            TokensEmbedPath,
+            LoginRolesEmbedPath,
+            LoginRolesWithRoleEmbedPath,
+
+        ];
 
         protected override IQueryable<UserAccountLoginEntity> ApplyFilter(UserAccountLoginFilter filter, IQueryable<UserAccountLoginEntity> query)
         {

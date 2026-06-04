@@ -14,5 +14,7 @@ public partial class UserAccountLoginEntity : BaseEntity
 
     public bool IsDeactivationNotificationSent { get; set; }
 
+    public virtual ICollection<UserAccountLoginRoleEntity> UserAccountLoginRoles { get; set; } = new List<UserAccountLoginRoleEntity>();
+
     public virtual ICollection<UserAccountTokenEntity> UserAccountTokens { get; set; } = new List<UserAccountTokenEntity>();
 }

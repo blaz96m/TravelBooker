@@ -4,13 +4,13 @@ namespace TravelBooker.Application.Common.Contracts.Request
 {
     public interface IRequestModel
     {
-        string? Embeds { get; set; }
+        string[] Embeds { get; set; }
         bool Tracking { get; set; }
         SortOptions? SortOptions { get; set; }
     }
 
     public interface IRequestModel<TFilter> : IRequestModel
-        where TFilter : IBaseFilter
+        where TFilter : class
     {
         TFilter Filter { get; set; }
     }

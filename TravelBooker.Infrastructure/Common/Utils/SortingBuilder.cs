@@ -2,14 +2,13 @@ using System.Reflection;
 using System.Text;
 using TravelBooker.Application.Common.Extensions;
 using TravelBooker.Application.Common.Models.Request;
-using TravelBooker.Infrastructure.Common.Models;
 
 namespace TravelBooker.Infrastructure.Common.Utils
 {
     public static class SortingBuilder
     {
         public static string CreateSortingQuery<TEntity>(SortOptions sortModel)
-            where TEntity : BaseEntity
+            where TEntity : class
         {
             var orderByFields = sortModel.OrderByFields;
             var orderByDirections = sortModel.OrderByDirections;

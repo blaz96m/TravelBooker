@@ -31,7 +31,12 @@
         "TravelBooker.Infrastructure.Common.Models"
     };
 
-    var baseEntityProperties = new HashSet<string> { "Id", "DateCreated", "DateUpdated" };
+    var primaryKey = EntityType.FindPrimaryKey();
+    var isJunctionEntity = primaryKey != null && primaryKey.Properties.Count > 1;
+    var baseClass = isJunctionEntity ? "BaseJunctionEntity" : "BaseEntity";
+    var baseEntityProperties = isJunctionEntity
+        ? new HashSet<string> { "DateCreated" }
+        : new HashSet<string> { "Id", "DateCreated", "DateUpdated" };
 
     if (Options.UseDataAnnotations)
     {
@@ -67,7 +72,7 @@ namespace <#= NamespaceHint #>;
         }
     }
 #>
-public partial class <#= EntityType.Name #>Entity : BaseEntity
+public partial class <#= EntityType.Name #>Entity : <#= baseClass #>
 {
 <#
     var firstProperty = true;

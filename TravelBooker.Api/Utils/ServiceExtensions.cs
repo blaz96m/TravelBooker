@@ -27,6 +27,7 @@ using TravelBooker.Infrastructure.Context;
 using TravelBooker.Infrastructure.Entities;
 using TravelBooker.Infrastructure.User.Mapping;
 using TravelBooker.Infrastructure.User.Repositories;
+using TravelBooker.Infrastructure.User.Services;
 
 namespace TravelBooker.Api.Utils
 {
@@ -133,8 +134,10 @@ namespace TravelBooker.Api.Utils
             services.AddSingleton<IDataEncryptionService, DataEncryptionService>();
         }
 
+
         public static void RegisterUserServices(this IServiceCollection services)
         {
+            services.AddScoped<IUserAccountRolePermissionSectionCacheService, UserAccountRolePermissionSectionCacheService>();
             services.AddScoped<IUserAuthenticationServiceFacade, UserAuthenticationServiceFacade>();
             services.AddScoped<IUserAuthenticationService, UserAuthenticationService>();
             services.AddScoped<IUserAccountTokenService, UserAccountTokenService>();

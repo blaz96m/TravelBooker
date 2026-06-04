@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Extensions.Options;
 using NSubstitute;
+using TravelBooker.Application.Common.Config;
 using TravelBooker.Application.Common.Contracts.Persistence;
 using TravelBooker.Application.Common.Contracts.Request;
 using TravelBooker.Application.Common.Enums;
@@ -38,7 +40,14 @@ public class UserAuthenticationServiceTests
 
         _repository.BeginTransactionAsync().Returns(_transaction);
 
-        _sut = new UserAuthenticationService(_repository, _passwordHasher, _loggerService, _facade);
+        var jwtConfig = Options.Create(new JwtConfig
+        {
+            PrivateKey = "test-key-that-is-long-enough-for-hmac",
+            ValidIssuer = "test-issuer",
+            ValidAudience = "test-audience"
+        });
+
+        _sut = new UserAuthenticationService(_repository, _passwordHasher, _loggerService, _facade, jwtConfig);
     }
 
     private void ConfigureRegisterSuccess(UserAccountLoginDto dto, UserAccountLogin createdUser)
@@ -146,7 +155,7 @@ public class UserAuthenticationServiceTests
     public async Task VerifyUser_WhenValidToken_SetsIsVerifiedAndReturnsSuccess()
     {
         var token = "valid_token";
-        var user = new UserAccountLogin { Id = 5, Email = "test@example.com", IsVerified = false };
+        var user = new UserAccountLogin { Id = 5, Email = "test@example.com", IsVerified = false, Password = "pw123" };
         _facade.ResolveAccountVerificationTokenAsync(token).Returns(Result<string[]>.Success(["5"]));
         _repository.GetSingleAsync(5L, Arg.Any<IRequestModel>()).Returns(user);
 

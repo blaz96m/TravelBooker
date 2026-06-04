@@ -34,11 +34,11 @@ namespace TravelBooker.Application.User.Services
 
             return new SigningCredentials(secret, SecurityAlgorithms.HmacSha256);
         }
-
+        /*
         public Task<string> CreateToken()
         {
             var signingCredentials = GetSigningCredentials();
-        }
+        }*/
 
         public async Task<Result> RegisterUser(UserAccountLoginDto UserAccountLoginDto)
         {

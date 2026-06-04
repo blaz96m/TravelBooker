@@ -15,10 +15,9 @@ namespace TravelBooker.Infrastructure.User.Repositories
         ) : BaseRepository<UserAccountTokenEntity, UserAccountToken, UserAccountTokenFilter>(context, mapper),
         IUserAccountTokenRepository
     {
-        protected override IQueryable<UserAccountTokenEntity> ApplyEmbeds(string[] embeds, IQueryable<UserAccountTokenEntity> query)
-        {
-            return query;
-        }
+
+        private const string UserLoginEmbedPath = $"{nameof(UserAccountTokenEntity.UserAccountLogin)}";
+        protected override string[] AllowedEmbeds => [UserLoginEmbedPath];
 
         public async Task<IEnumerable<UserAccountToken>> FindTokenEntryAsync(IRequestModel<UserAccountTokenFilter> requestOptions)
         {
