@@ -5,7 +5,7 @@ namespace TravelBooker.Application.Common.Contracts.Persistence
 {
     public interface IBaseRepository<TDomain>
     {
-        Task<TDomain> CreateAsync(TDomain domainModel);
+        Task CreateAsync(TDomain domainModel);
 
         Task<TDomain> CreateAndSaveAsync(TDomain domainModel);
 
@@ -21,7 +21,7 @@ namespace TravelBooker.Application.Common.Contracts.Persistence
 
         Task<TDomain?> GetSingleAsync(long id, IRequestModel requestOptions, CancellationToken cancellationToken = default);
 
-        TDomain Update(TDomain domainModel);
+        void Update(TDomain domainModel);
 
         Task<TDomain> UpdateAndSaveAsync(TDomain domainModel);
     }

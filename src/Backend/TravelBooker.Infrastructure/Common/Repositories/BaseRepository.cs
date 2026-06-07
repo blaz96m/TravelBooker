@@ -165,19 +165,24 @@ namespace TravelBooker.Infrastructure.Common.Repositories
             return PagedList<TDomain>.ToPagedList(result, count, paginationOptions.PageNumber, paginationOptions.PageSize);
         }
 
-        public async Task<TDomain> CreateAsync(TDomain domainModel)
+        protected async Task CreateAsync(TEntity entityModel)
         {
-            var entityModel = _entityMapper.ToEntity(domainModel);
             InitializeEntity(entityModel);
             await _context.AddAsync(entityModel);
-            return _entityMapper.ToDomain(entityModel);
+        }
+
+        public async Task CreateAsync(TDomain domainModel)
+        {
+            var entityModel = _entityMapper.ToEntity(domainModel);
+            await CreateAsync(entityModel);
         }
 
         public async Task<TDomain> CreateAndSaveAsync(TDomain domainModel)
         {
-            var created = await CreateAsync(domainModel);
+            var entityModel = _entityMapper.ToEntity(domainModel);
+            await CreateAsync(entityModel);
             await _context.SaveChangesAsync();
-            return created;
+            return _entityMapper.ToDomain(entityModel);
         }
 
         public bool Delete(TDomain domainModel)
@@ -212,18 +217,19 @@ namespace TravelBooker.Infrastructure.Common.Repositories
             return await GetResultAsync(query, cancellationToken);
         }
 
-        public TDomain Update(TDomain domainModel)
+        public void Update(TDomain domainModel)
         {
             var entityModel = _entityMapper.ToEntity(domainModel);
             _context.Update(entityModel);
-            return _entityMapper.ToDomain(entityModel);
         }
 
         public async Task<TDomain> UpdateAndSaveAsync(TDomain domainModel)
         {
-            var updated = Update(domainModel);
+            var entityModel = _entityMapper.ToEntity(domainModel);
+            _context.Update(entityModel);
             await _context.SaveChangesAsync();
-            return updated;
+            var result = _entityMapper.ToDomain(entityModel);
+            return result;
         }
     }
 }

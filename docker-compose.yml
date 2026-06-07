@@ -50,6 +50,10 @@ services:
       SMTP__UserName: ${SMTP_USERNAME}
       SMTP__Password: ${SMTP_PASSWORD}
       SMTP__FromEmail: ${SMTP_FROM_EMAIL}
+      JWT__ValidIssuer: ${JWT_ISSUER:-Travel_Booker_API}
+      JWT__ValidAudience: ${JWT_AUDIENCE:-http://localhost:8080}
+      JWT__Secret: ${JWT_SECRET}
+      JWT__Duration: ${JWT_DURATION:-10}
     volumes:
       - logs:/app/logs
 
