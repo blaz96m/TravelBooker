@@ -1,3 +1,81 @@
+/* ── Design tokens ─────────────────────────────────── */
+/* Defined in @theme so Tailwind generates utility classes:
+   text-navy, bg-primary, border-border, text-muted, bg-surface-dark, etc. */
+
+@theme {
+  /* Brand */
+  --color-navy: #172554; /* text-navy   — headings, wordmark */
+  --color-primary: #1d4ed8; /* text-primary — buttons, links */
+  --color-primary-dark: #1e40af; /* text-primary-dark — hover states */
+  --color-sky: #38bdf8; /* text-sky    — accents, gradients */
+
+  /* Text */
+  --color-body: #374151; /* text-body   — body text */
+  --color-muted: #6b7280; /* text-muted  — secondary / captions */
+  --color-subtle: #9ca3af; /* text-subtle — placeholders, timestamps */
+  --color-text-dark: #111827; /* text-text-dark — darkest text, search inputs */
+
+  /* Surfaces */
+  --color-surface: #ffffff; /* bg-surface */
+  --color-surface-muted: #f8fafc; /* bg-surface-muted    — light sections */
+  --color-surface-disabled: #f3f4f6; /* bg-surface-disabled — disabled inputs */
+  --color-surface-dark: #060f22; /* bg-surface-dark     — footer */
+
+  /* Border */
+  --color-border: #e5e7eb; /* border-border */
+  --color-input-border: #d1d5db; /* border-input-border — input default border */
+
+  /* Statuses */
+  --color-error-light: #fef2f2;    /* red-50  — error bg, toasts */
+  --color-error-border: #fecaca;   /* red-200 — error borders */
+  --color-error-base: #dc2626;     /* red-600 — icons */
+  --color-error-dark: #991b1b;     /* red-800 — text on light bg */
+  --color-error-dark-2: #450a0a;   /* red-950 — emphasis */
+
+  --color-success-light: #f0fdf4;  /* green-50  — success bg, toasts */
+  --color-success-border: #bbf7d0; /* green-200 — success borders */
+  --color-success-base: #16a34a;   /* green-600 — icons */
+  --color-success-dark: #166534;   /* green-800 — text on light bg */
+  --color-success-dark-2: #052e16; /* green-950 — emphasis */
+
+  --color-warning-light: #fffbeb;  /* amber-50  — warning bg, toasts */
+  --color-warning-border: #fde68a; /* amber-200 — warning borders */
+  --color-warning-base: #d97706;   /* amber-600 — icons */
+  --color-warning-dark: #92400e;   /* amber-800 — text on light bg */
+}
+
+:root {
+  /* Alpha variants — used as var() references, not Tailwind utilities */
+
+  /* Black */
+  --color-black-alpha-06: rgba(0, 0, 0, 0.06);
+  --color-black-alpha-07: rgba(0, 0, 0, 0.07);
+  --color-black-alpha-08: rgba(0, 0, 0, 0.08);
+  --color-black-alpha-40: rgba(0, 0, 0, 0.40);
+
+  /* Primary */
+  --color-primary-alpha-06: rgba(29, 78, 216, 0.06);
+  --color-primary-alpha-08: rgba(29, 78, 216, 0.08);
+  --color-primary-alpha-10: rgba(29, 78, 216, 0.10);
+  --color-primary-alpha-12: rgba(29, 78, 216, 0.12);
+  --color-primary-alpha-30: rgba(29, 78, 216, 0.30);
+
+  /* Error */
+  --color-error-alpha-10: rgba(220, 38, 38, 0.10);
+
+  /* White */
+  --color-white-alpha-08: rgba(255, 255, 255, 0.08);
+  --color-white-alpha-10: rgba(255, 255, 255, 0.10);
+  --color-white-alpha-12: rgba(255, 255, 255, 0.12);
+  --color-white-alpha-15: rgba(255, 255, 255, 0.15);
+  --color-white-alpha-18: rgba(255, 255, 255, 0.18);
+  --color-white-alpha-30: rgba(255, 255, 255, 0.30);
+  --color-white-alpha-60: rgba(255, 255, 255, 0.60);
+  --color-white-alpha-65: rgba(255, 255, 255, 0.65);
+  --color-white-alpha-85: rgba(255, 255, 255, 0.85);
+  --color-white-alpha-88: rgba(255, 255, 255, 0.88);
+}
+
 *,
 *::before,
 *::after {
@@ -38,27 +116,29 @@ ol {
   margin: 0;
   padding: 0;
 }
-
-h1,
-h2,
-h3,
-h4,
-button,
-input,
-label {
-  line-height: 1.1;
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  button,
+  input,
+  label {
+    line-height: 1.1;
+  }
 }
-
-h1,
-h2,
-h3,
-h4,
-p,
-figure,
-blockquote,
-dl,
-dd {
-  margin-block-end: 0;
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  p,
+  figure,
+  blockquote,
+  dl,
+  dd {
+    margin-block-end: 0;
+  }
 }
 
 img,
@@ -76,3 +156,5 @@ textarea,
 select {
   font: inherit;
 }
+
+@import 'tailwindcss';

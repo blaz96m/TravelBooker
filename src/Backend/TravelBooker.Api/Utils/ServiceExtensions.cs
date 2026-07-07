@@ -34,13 +34,15 @@ namespace TravelBooker.Api.Utils
 {
     public static class ServiceExtensions
     {
-        public static void ConfigureCors(this IServiceCollection services) =>
+        public static void ConfigureCors(this IServiceCollection services, IConfiguration configuration) =>
             services.AddCors(options =>
             {
+                var allowedOrigins = configuration.GetSection("AllowedOrigins").Get<string[]>() ?? [];
                 options.AddPolicy("CorsPolicy", builder =>
-                 builder.AllowAnyOrigin()
+                 builder.WithOrigins(allowedOrigins)
                  .AllowAnyMethod()
-                 .AllowAnyHeader());
+                 .AllowAnyHeader()
+                 .AllowCredentials());
             });
 
         public static void ConfigureIISIntegration(this IServiceCollection services) =>

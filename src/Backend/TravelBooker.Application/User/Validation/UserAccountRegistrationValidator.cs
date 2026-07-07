@@ -9,6 +9,8 @@ namespace TravelBooker.Application.User.Validation
     {
         public const int MinimunPasswordLength = 6;
 
+        public const int MaxEmailLength = 320;
+
         public const string SpecialCharacters = "!@#$%^&*()";
         public UserAccountRegistrationValidator()
         {
@@ -16,7 +18,9 @@ namespace TravelBooker.Application.User.Validation
                 .NotEmpty()
                 .WithMessage(ErrorMessages.FieldRequired("Email"))
                 .EmailAddress()
-                .WithMessage(ErrorMessages.InvalidEmailProvided);
+                .WithMessage(ErrorMessages.InvalidEmailProvided)
+                .MaximumLength(MaxEmailLength)
+                .WithMessage(ErrorMessages.EmailTooLong);
 
             RuleFor(x => x.Password)
                 .NotEmpty()

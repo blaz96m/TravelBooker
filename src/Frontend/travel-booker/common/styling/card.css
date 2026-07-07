@@ -1,0 +1,49 @@
+.card {
+  background: var(--color-surface);
+  border-radius: 20px;
+  box-shadow:
+    0 1px 3px var(--color-black-alpha-06),
+    0 8px 32px var(--color-black-alpha-08);
+  width: 100%;
+  padding-block: 1.5rem;
+
+  &.xsml {
+    padding-inline: 0.6rem;
+    max-width: 320px;
+  }
+
+  &.sml {
+    padding-inline: 1rem;
+    max-width: 380px;
+  }
+
+  &.med {
+    padding-inline: 1.65rem;
+    max-width: 450px;
+  }
+
+  &.lg {
+    padding-inline: 2.75rem;
+    max-width: 520px;
+  }
+
+  &.xlg {
+    padding-inline: 2.9rem;
+    max-width: 570px;
+  }
+
+  .header {
+    position: relative;
+    .title {
+      font-size: 1.25rem;
+      font-weight: 400;
+      color: var(--color-text);
+    }
+    .seperator {
+      height: 1.5px;
+      width: 100%;
+      background-color: var(--color-border);
+      margin-top: 15px;
+    }
+  }
+}

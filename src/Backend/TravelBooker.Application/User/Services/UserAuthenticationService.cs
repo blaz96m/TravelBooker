@@ -52,7 +52,7 @@ namespace TravelBooker.Application.User.Services
 
             if (!userLoginData.IsVerified)
             {
-                return ResponseHelpers.GenerateFailedResult<UserAccountLogin>(ErrorType.Unauthorized, UserErrorMessages.UnverifiedUserLoginAttempt);
+                return ResponseHelpers.GenerateFailedResult<UserAccountLogin>(ErrorType.Forbidden, UserErrorMessages.UnverifiedUserLoginAttempt);
             }
 
             return Result<UserAccountLogin>.Success(userLoginData);

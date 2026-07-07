@@ -12,7 +12,9 @@ namespace TravelBooker.Application.User.Validation
                 .NotEmpty()
                 .WithMessage(ErrorMessages.FieldRequired("Email"))
                 .EmailAddress()
-                .WithMessage(ErrorMessages.InvalidEmailProvided);
+                .WithMessage(ErrorMessages.InvalidEmailProvided)
+                .MaximumLength(320)
+                .WithMessage(ErrorMessages.EmailTooLong);
 
             RuleFor(x => x.Password)
                 .NotEmpty()

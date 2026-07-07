@@ -1,0 +1,132 @@
+.form-element-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.form-element-container:has(.input-wrapper--floating)
+  .input--error-label {
+  margin-bottom: 5px;
+}
+
+.input-wrapper {
+  position: relative;
+}
+
+.input {
+  width: 100%;
+  padding: 0.75rem 0.875rem;
+  border: 1.5px solid var(--color-input-border);
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  color: var(--color-text-dark);
+
+  outline: none;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.input:disabled {
+  background-color: var(--color-surface-disabled) !important;
+  pointer-events: none;
+}
+
+.input:focus {
+  border-color: var(--color-primary);
+  background-color: var(--color-surface);
+  box-shadow: 0 0 0 3px var(--color-primary-alpha-12);
+}
+
+/* Keep white background when filled so label background matches */
+.input:not(:placeholder-shown),
+.input:-webkit-autofill {
+  background-color: var(--color-surface);
+}
+
+.input::placeholder {
+  color: var(--color-subtle);
+}
+
+/* Placeholder invisible when unfocused — the floating label acts as the hint */
+.input-wrapper--floating .input::placeholder {
+  color: transparent;
+  transition: color 0.15s ease;
+}
+
+.input-wrapper--floating .input:focus::placeholder {
+  color: var(--color-subtle);
+}
+
+.input--error:focus {
+  box-shadow: 0 0 0 3px var(--color-error-alpha-10);
+}
+
+/* ---- Classic label (default, normal flow) ---- */
+
+.input-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-body);
+}
+
+/* ---- Floating label ---- */
+
+.input-wrapper--floating .input-label {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-subtle);
+  pointer-events: none;
+  padding: 0 0.25rem;
+  line-height: 1;
+  background: transparent;
+  transition:
+    top 0.18s ease,
+    font-size 0.18s ease,
+    font-weight 0.18s ease,
+    color 0.18s ease,
+    background-color 0.18s ease;
+}
+
+/* Float on focus or when the field has a value */
+.input-wrapper--floating .input:focus ~ .input-label,
+.input-wrapper--floating
+  .input:not(:placeholder-shown)
+  ~ .input-label,
+.input-wrapper--floating .input:-webkit-autofill ~ .input-label {
+  top: 0;
+  transform: translateY(-50%);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  background-color: var(--color-surface);
+}
+
+/* Error state overrides the label colour */
+.input-wrapper--floating .input--error:focus ~ .input-label,
+.input-wrapper--floating
+  .input--error:not(:placeholder-shown)
+  ~ .input-label {
+  color: var(--color-error-base);
+}
+
+.input-label__required {
+  color: var(--color-error-base);
+  margin-right: 0.125rem;
+}
+
+.input--error {
+  border-color: var(--color-error-base) !important;
+}
+
+.input--error-label {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--color-error-base);
+  margin-bottom: 3px;
+}

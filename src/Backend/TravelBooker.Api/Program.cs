@@ -20,7 +20,7 @@ namespace TravelBooker.Api
             var appMultiplexer = ConnectionMultiplexer.Connect(appRedisConfig);
 
             // Add services to the container.
-            builder.Services.ConfigureCors();
+            builder.Services.ConfigureCors(builder.Configuration);
             builder.Services.ConfigureIISIntegration();
             builder.Host.UseSerilog((hostContext, configuration) =>
             {
