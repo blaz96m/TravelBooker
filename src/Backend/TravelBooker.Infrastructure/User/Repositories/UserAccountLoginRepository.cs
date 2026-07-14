@@ -38,10 +38,10 @@ namespace TravelBooker.Infrastructure.User.Repositories
             return await dbSet.AnyAsync(x => x.Email == email);
         }
 
-        public async Task<IEnumerable<UserAccountLogin>> FindUserAccountLoginDataAsync(IRequestModel<UserAccountLoginFilter> requestModel)
+        public async Task<IEnumerable<UserAccountLogin>> FindUserAccountLoginDataAsync(IRequestModel<UserAccountLoginFilter> requestModel, CancellationToken cancellationToken = default)
         {
             var query = BuildQuery(requestModel);
-            return await GetResultsAsync(query);
+            return await GetResultsAsync(query, cancellationToken);
         }
 
     }

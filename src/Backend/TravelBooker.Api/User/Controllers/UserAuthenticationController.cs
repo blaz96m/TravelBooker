@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using TravelBooker.Api.Common.Controllers;
+using TravelBooker.Api.User.Constants;
 using TravelBooker.Application.User.Contracts.Services;
 using TravelBooker.Application.User.Dto;
 
@@ -44,6 +45,13 @@ namespace TravelBooker.Api.User.Controllers
             {
                 Token = jwt
             });
+        }
+
+        [HttpPost("resend-verification")]
+        public async Task<IActionResult> ResendVerificationLinkAsync(UserAccountEmailPayload userRequest)
+        {
+            await _userAuthenticationService.InvalidateAndResendVerificationTokenAsync(userRequest.Email);
+            return Ok(ResponseMessages.VerificationLinkResent);
         }
 
         [HttpPost("register")]

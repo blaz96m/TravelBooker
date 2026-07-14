@@ -35,6 +35,7 @@ const ToastNotification = ({
     startTimeRef.current = Date.now();
     timeoutIdRef.current = setTimeout(() => {
       removeNotification(notification.id);
+      timeoutIdRef.current = null;
     }, remainingRef.current);
 
     return () => {

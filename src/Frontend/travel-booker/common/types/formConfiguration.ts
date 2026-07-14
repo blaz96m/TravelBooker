@@ -37,6 +37,7 @@ type FieldValidators = {
 export type FieldConfiguration = {
   fieldProps: FieldProps;
   validationType: FieldValidationType;
+  showErrorOnBlur?: boolean;
   label?: string;
   placeholder?: string;
   errorMessages?: FieldErrorMessages;

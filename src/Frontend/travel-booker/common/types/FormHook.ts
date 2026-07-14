@@ -26,6 +26,7 @@ export type FieldProps = React.ComponentPropsWithRef<'input'> & {
   validationType: FieldValidationType;
   isRequired?: boolean;
   label?: string;
+  showErrorOnBlur?: boolean;
 };
 
 export type ResolvedFieldProps<TFieldValues> = {
@@ -45,6 +46,7 @@ export interface BaseFormHookParams<
 > {
   fieldsConfig: FormFieldsConfiguration<TFieldValues>;
   formProps: UseFormProps<TFieldValues>;
+  onSubmit: FormSubmitAction<TFieldValues>;
   isSubmitDisabled?: boolean;
   fieldsDisabled?: boolean;
 }
@@ -52,6 +54,7 @@ export interface BaseFormHookParams<
 export type BaseFormHookReturn<TFieldValues extends FieldValues> = {
   formData: UseFormReturn<TFieldValues>;
   fieldProps: ResolvedFieldProps<TFieldValues>;
+  handleFormSubmit: React.FormEventHandler<HTMLFormElement>;
 };
 
 export type BaseFromHook<TFieldValues extends FieldValues> = (

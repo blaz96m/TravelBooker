@@ -9,6 +9,6 @@ namespace TravelBooker.Application.User.Contracts.Repositories
     {
         Task<bool> UserAccountLoginDataExistsAsync(string email);
 
-        Task<IEnumerable<UserAccountLogin>> FindUserAccountLoginDataAsync(IRequestModel<UserAccountLoginFilter> requestModel);
+        Task<IEnumerable<UserAccountLogin>> FindUserAccountLoginDataAsync(IRequestModel<UserAccountLoginFilter> requestModel, CancellationToken cancellationToken = default);
     }
 }

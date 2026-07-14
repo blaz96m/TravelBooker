@@ -4,7 +4,6 @@
   align-items: center;
   justify-content: center;
   background-color: var(--color-surface-muted);
-  padding: 2rem;
 }
 
 .auth-layout {
@@ -53,7 +52,7 @@
 .pw-requirements {
   position: absolute;
   top: 0;
-  left: calc(100% + 1.5rem);
+  left: calc(100% + 1rem);
   width: 230px;
   background: var(--color-surface);
   border-radius: 16px;

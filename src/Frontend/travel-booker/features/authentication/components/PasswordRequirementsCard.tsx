@@ -1,29 +1,35 @@
 'use client';
 import ProgressBar from '@/common/components/ProgressBar';
 import cn from '@/common/utils/cn';
-import { useRegistrationState } from '@/features/authentication/context/RegistrationContext';
-import registrationFormConfig from '@/features/authentication/forms/config/registrationFormConfig';
 import { Check } from 'lucide-react';
 import { includes, isArray, isNil, map, size } from 'lodash-es';
-
-const errorMessages = registrationFormConfig.password.errorMessages;
-
-const requirements = [
-  { id: errorMessages.tooShort, label: 'At least 6 characters' },
-  {
-    id: errorMessages.missingUpperCaseChar,
-    label: 'One uppercase letter',
-  },
-  { id: errorMessages.missingNumber, label: 'One number' },
-  {
-    id: errorMessages.missingSpecialChar,
-    label: 'One special character',
-  },
-];
+import { useTranslations } from 'next-intl';
+import { useUserRegistrationState } from '@/features/authentication/context/UserRegistrationContext';
 
 const PasswordRequirementsCard = () => {
+  const t = useTranslations('AUTH.REGISTER');
+
+  const requirements = [
+    {
+      id: t('FORM.PASSWORD.ERRORS.TOO_SHORT'),
+      label: t('PASSWORD_REQUIREMENTS.MIN_LENGTH'),
+    },
+    {
+      id: t('FORM.PASSWORD.ERRORS.MISSING_UPPERCASE'),
+      label: t('PASSWORD_REQUIREMENTS.UPPERCASE'),
+    },
+    {
+      id: t('FORM.PASSWORD.ERRORS.MISSING_NUMBER'),
+      label: t('PASSWORD_REQUIREMENTS.NUMBER'),
+    },
+    {
+      id: t('FORM.PASSWORD.ERRORS.MISSING_SPECIAL'),
+      label: t('PASSWORD_REQUIREMENTS.SPECIAL'),
+    },
+  ];
+
   const { passwordErrorMessages, isPasswordStrengthSectionVisible } =
-    useRegistrationState();
+    useUserRegistrationState();
 
   const calculateProgress = (): number => {
     if (isNil(passwordErrorMessages)) return 0;
@@ -43,7 +49,9 @@ const PasswordRequirementsCard = () => {
           'pw-requirements--visible',
       )}
     >
-      <p className="pw-requirements__title">Password strength</p>
+      <p className="pw-requirements__title">
+        {t('PASSWORD_REQUIREMENTS.TITLE')}
+      </p>
       <ProgressBar
         heightInPx={4}
         percentCompleted={calculateProgress}

@@ -1,14 +1,15 @@
 'use client';
 import Button from '@/common/components/Button';
 import SchemaInputField from '@/common/components/form/FormInputElement';
-import useRegistrationForm from '@/features/authentication/hooks/useRegistrationForm';
-import useRegistrationMutation from '@/features/authentication/hooks/useRegistrationMutation';
+import useUserRegistrationForm from '@/features/authentication/hooks/useUserRegistrationForm';
+import useRegistrationMutation from '@/features/authentication/hooks/useUserRegistrationMutation';
 import UserRegistrationPayloadType from '@/features/authentication/types/UserRegistrationPayloadType';
-import { RegistrationFormValues } from '@/features/authentication/forms/schemas/registrationFormSchema';
+import { RegistrationFormValues } from '@/features/authentication/forms/schemas/userRegistrationFormSchema';
 import { SubmitHandler } from 'react-hook-form';
-import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 const UserRegistrationForm = () => {
+  const t = useTranslations('AUTH.REGISTER.FORM');
   const { mutate, isPending } = useRegistrationMutation();
 
   const handleRegistration: SubmitHandler<RegistrationFormValues> = (
@@ -21,12 +22,17 @@ const UserRegistrationForm = () => {
     return mutate(payload);
   };
 
-  const { errors, fieldProps, isValid, handleFormSubmit } =
-    useRegistrationForm({
-      onSubmit: handleRegistration,
-      fieldsDisabled: isPending,
-      isSubmitDisabled: isPending,
-    });
+  const {
+    errors,
+    fieldProps,
+    isValid,
+    handleFormSubmit,
+    isPasswordFieldFocused,
+  } = useUserRegistrationForm({
+    onSubmit: handleRegistration,
+    fieldsDisabled: isPending,
+    isSubmitDisabled: isPending,
+  });
 
   return (
     <form className="auth-form" onSubmit={handleFormSubmit}>
@@ -38,7 +44,7 @@ const UserRegistrationForm = () => {
       />
       <div className="auth-form__password-group">
         <SchemaInputField
-          hideErrorMessage={true}
+          hideErrorMessage={isPasswordFieldFocused}
           isFloatingLabel
           autoComplete="new-password"
           type="password"
@@ -57,7 +63,7 @@ const UserRegistrationForm = () => {
         type="submit"
         variant="primary"
       >
-        Create Account
+        {t('SUBMIT')}
       </Button>
     </form>
   );

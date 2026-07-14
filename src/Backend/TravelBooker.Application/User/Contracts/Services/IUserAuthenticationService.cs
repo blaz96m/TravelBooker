@@ -10,6 +10,8 @@ namespace TravelBooker.Application.User.Contracts.Services
 
         public Task<Result> VerifyUserAccountFromConfirmationToken(string token);
 
+        public Task InvalidateAndResendVerificationTokenAsync(string userEmail, CancellationToken cancellationToken = default);
+
         string CreateToken(UserAccountLogin userAccountLogin);
 
         Task<Result<UserAccountLogin>> TryGetUserFromCredentialsAsync(UserAccountLoginDto loginCredentials);

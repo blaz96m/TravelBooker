@@ -7,14 +7,20 @@ const generateFieldAttributesFromConfiguration = <
 >(
   fieldKey: Path<TFieldValues>,
   fieldConfig: FieldConfiguration,
+  t: (key: string) => string,
 ) => {
   const fieldConfigProps = fieldConfig.fieldProps;
   const fieldProps = {} as FieldProps;
-  fieldProps.label = fieldConfigProps.label;
+  fieldProps.label = fieldConfigProps.label
+    ? t(fieldConfigProps.label)
+    : fieldConfigProps.label;
   fieldProps.isRequired = fieldConfig.constraints?.isRequired;
-  fieldProps.placeholder = fieldConfigProps.placeholder;
+  fieldProps.placeholder = fieldConfigProps.placeholder
+    ? t(fieldConfigProps.placeholder)
+    : fieldConfigProps.placeholder;
   fieldProps.id = fieldConfigProps.id;
   fieldProps.validationType = fieldConfig.validationType;
+  fieldProps.showErrorOnBlur = fieldConfig.showErrorOnBlur;
 
   return fieldProps;
 };

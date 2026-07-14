@@ -20,6 +20,7 @@ const handleFieldPropsRegistration = <
   register: UseFormRegister<TFieldValues>,
   formValidationType: FormValidationType,
   fieldsDisabled?: boolean,
+  t: (key: string) => string = (key) => key,
 ) => {
   const fieldPropKeys = Object.keys(fieldsConfig);
   const resolvedFieldProps = {} as ResolvedFieldProps<TFieldValues>;
@@ -27,7 +28,7 @@ const handleFieldPropsRegistration = <
     const fieldKey = key as Path<TFieldValues>;
     const fieldConfig = fieldsConfig[fieldKey];
     const fieldConfigAttributes =
-      generateFieldAttributesFromConfiguration(fieldKey, fieldConfig);
+      generateFieldAttributesFromConfiguration(fieldKey, fieldConfig, t);
     const fieldRegistrationProps = register(fieldKey, {
       disabled: fieldsDisabled,
     });

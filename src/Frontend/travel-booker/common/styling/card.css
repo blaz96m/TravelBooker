@@ -19,12 +19,12 @@
 
   &.med {
     padding-inline: 1.65rem;
-    max-width: 450px;
+    max-width: 420px;
   }
 
   &.lg {
     padding-inline: 2.75rem;
-    max-width: 520px;
+    max-width: 500px;
   }
 
   &.xlg {

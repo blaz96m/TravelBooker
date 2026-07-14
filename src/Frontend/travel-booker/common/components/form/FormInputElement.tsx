@@ -25,6 +25,7 @@ const FormInputElement = ({
   hideLabel = false,
   isFloatingLabel = false,
   validationType,
+  showErrorOnBlur,
   ...fieldProps
 }: FormInputProps) => {
   const errorMessage = errors?.message;
@@ -40,6 +41,7 @@ const FormInputElement = ({
     defaultOnBlur: fieldProps.onBlur,
     defaultOnFocus: fieldProps.onFocus,
     validationType,
+    showErrorOnBlur,
   });
 
   const inputComponentProps = {

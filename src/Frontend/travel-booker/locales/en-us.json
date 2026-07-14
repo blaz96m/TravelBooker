@@ -1,0 +1,283 @@
+{
+    "COMMON": {
+        "ERROR_MESSAGES": {
+            "UNAUTHORIZED": "You are not authorized to view this page.",
+            "SESSION_EXPIRED": "Session expired please log in."
+        }
+    },
+    "LANDING_PAGE": {
+        "NAVBAR": {
+            "BRAND": "Travel Booker",
+            "LINKS": {
+                "HOTELS": "Hotels",
+                "APARTMENTS": "Apartments",
+                "HOUSES": "Houses",
+                "VILLAS": "Villas"
+            },
+            "SIGN_IN": "Sign In",
+            "GET_STARTED": "Get Started"
+        },
+        "HERO_SECTION": {
+            "EYEBROW": "Premium stays · Worldwide",
+            "DISPLAY_LINE_1": "WHERE",
+            "DISPLAY_LINE_2": "WILL YOU",
+            "DISPLAY_LINE_3": "STAY?",
+            "SEARCH": {
+                "DESTINATION_LABEL": "Destination",
+                "DESTINATION_PLACEHOLDER": "City, region, landmark…",
+                "CHECK_IN_LABEL": "Check in",
+                "CHECK_OUT_LABEL": "Check out",
+                "BUTTON": "Search"
+            },
+            "STATS": "Over <bold>9,300+</bold> properties across <bold>120+</bold> countries",
+            "MOSAIC": {
+                "SANTORINI": "Santorini, Greece",
+                "AMALFI_COAST": "Amalfi Coast, Italy",
+                "BALI": "Bali, Indonesia",
+                "DUBROVNIK": "Dubrovnik, Croatia"
+            },
+            "CATEGORIES": {
+                "HOTELS": {
+                    "LABEL": "Hotels",
+                    "COUNT": "2,400+"
+                },
+                "APARTMENTS": {
+                    "LABEL": "Apartments",
+                    "COUNT": "5,100+"
+                },
+                "HOUSES": {
+                    "LABEL": "Houses",
+                    "COUNT": "1,800+"
+                },
+                "VILLAS": {
+                    "LABEL": "Villas",
+                    "COUNT": "940+"
+                }
+            }
+        },
+        "FEATURES_SECTION": {
+            "EYEBROW": "Every kind of stay",
+            "HEADING": "Find your kind of stay.",
+            "SUBTEXT": "Hotels, apartments, houses, and villas — one platform, every preference.",
+            "ACCOMMODATIONS": {
+                "HOTELS": {
+                    "TYPE": "Hotels",
+                    "TITLE": "Hotels",
+                    "COUNT": "2,400+ properties",
+                    "BODY": "From boutique city stays to world-class resorts — curated for quality, verified by guests.",
+                    "LINK": "Browse Hotels"
+                },
+                "APARTMENTS": {
+                    "TYPE": "Apartments",
+                    "TITLE": "Apartments",
+                    "COUNT": "5,100+ properties",
+                    "BODY": "Feel at home anywhere. Fully equipped apartments for short breaks and extended stays alike.",
+                    "LINK": "Browse Apartments"
+                },
+                "HOUSES_AND_VILLAS": {
+                    "TYPE": "Houses & Villas",
+                    "TITLE": "Houses & Villas",
+                    "COUNT": "2,700+ properties",
+                    "BODY": "Space, privacy, and character. Entire homes for families, groups, or those who simply want more.",
+                    "LINK": "Browse Houses & Villas"
+                }
+            }
+        },
+        "HOW_IT_WORKS_SECTION": {
+            "RENTERS_HEADING": "For renters",
+            "LISTERS_HEADING": "For listers"
+        },
+        "CTA_BANNER": {
+            "EYEBROW": "Simple by design",
+            "HEADING": "How Travel Booker works",
+            "SUBTEXT": "Two paths, both straightforward.",
+            "SOON_TAG": "Soon",
+            "RENTER_PANEL": {
+                "HEADING": "For renters",
+                "BODY": "No account needed to start. Create a free renter account when you're ready — it unlocks perks as we grow.",
+                "ACTIONS": {
+                    "CREATE_ACCOUNT": "Create renter account",
+                    "BROWSE_GUEST": "Browse as guest"
+                },
+                "PERKS": {
+                    "WISHLISTS": "Saved wishlists",
+                    "BOOKING_HISTORY": "Full booking history",
+                    "DISCOUNTS": "Member discounts",
+                    "SUPPORT": "Priority support"
+                }
+            },
+            "LISTER_PANEL": {
+                "HEADING": "For listers",
+                "BODY": "A lister account is required to publish properties, manage bookings, and track payouts.",
+                "ACTIONS": {
+                    "CREATE_ACCOUNT": "Create lister account"
+                },
+                "PERKS": {
+                    "LISTINGS": "Unlimited property listings",
+                    "BOOKING_MANAGEMENT": "Availability & booking management",
+                    "PAYOUT_TRACKING": "Payout tracking",
+                    "HOST_BADGE": "Verified host badge"
+                }
+            }
+        },
+        "FOOTER": {
+            "BRAND": "Travel Booker",
+            "DESCRIPTION": "One platform for booking hotels, apartments, houses, and villas — wherever you want to stay.",
+            "COMPANY": {
+                "HEADING": "Company",
+                "ABOUT_US": "About Us",
+                "CAREERS": "Careers",
+                "PRESS": "Press",
+                "BLOG": "Blog"
+            },
+            "SUPPORT": {
+                "HEADING": "Support",
+                "HELP_CENTER": "Help Center",
+                "CONTACT_US": "Contact Us",
+                "PRIVACY_POLICY": "Privacy Policy",
+                "TERMS_OF_SERVICE": "Terms of Service"
+            },
+            "FOLLOW_US": {
+                "HEADING": "Follow Us",
+                "TWITTER": "Twitter",
+                "INSTAGRAM": "Instagram",
+                "LINKEDIN": "LinkedIn"
+            },
+            "COPYRIGHT": "© {year} Travel Booker. All rights reserved.",
+            "LEGAL": {
+                "PRIVACY": "Privacy",
+                "TERMS": "Terms",
+                "COOKIES": "Cookies"
+            }
+        },
+        "SETUP_STEPS": {
+            "RENTER": {
+                "STEP_1": {
+                    "TITLE": "Search your destination",
+                    "DESCRIPTION": "Enter where you want to go and when. We surface the best-matched properties instantly."
+                },
+                "STEP_2": {
+                    "TITLE": "Browse & compare",
+                    "DESCRIPTION": "Filter by property type, price, and amenities. Read verified guest reviews before you decide."
+                },
+                "STEP_3": {
+                    "TITLE": "Book in seconds",
+                    "DESCRIPTION": "No account needed. Reserve your stay with a few clicks and receive instant confirmation."
+                }
+            },
+            "LISTER": {
+                "STEP_1": {
+                    "TITLE": "Create a lister account",
+                    "DESCRIPTION": "Sign up to unlock your property dashboard and all listing tools."
+                },
+                "STEP_2": {
+                    "TITLE": "Publish your property",
+                    "DESCRIPTION": "Add photos, write a description, and set your pricing and availability."
+                },
+                "STEP_3": {
+                    "TITLE": "Manage & earn",
+                    "DESCRIPTION": "Accept bookings, message guests, and track your payouts — all in one place."
+                }
+            }
+        }
+    },
+    "AUTH": {
+        "LOGIN": {
+            "HEADING": "Welcome back",
+            "APP_NAME": "Travel Booker",
+            "SUBHEADING": "Sign in to continue your journey.",
+            "FORM": {
+                "EMAIL": {
+                    "LABEL": "Email address",
+                    "PLACEHOLDER": "you@example.com",
+                    "ERRORS": {
+                        "REQUIRED": "The email field is required",
+                        "INVALID": "Invalid email"
+                    }
+                },
+                "PASSWORD": {
+                    "LABEL": "Password",
+                    "PLACEHOLDER": "••••••••",
+                    "ERRORS": {
+                        "REQUIRED": "The password field is required!"
+                    }
+                },
+                "SUBMIT": "Sign In"
+            },
+            "FOOTER": {
+                "PROMPT": "Don't have an account?",
+                "LINK": "Create one"
+            },
+            "VERIFICATION_PENDING": {
+                "TITLE": "Please check your email and click on the verification link in order to proceed",
+                "NO_LINK": "Didn't receive a link?",
+                "RESEND_BTN": "Resend verification link",
+                "NOTIFICATIONS": {
+                    "SUCCESS": "The link was sent successfully, please check your email!",
+                    "ERROR": "An error ocurred while trying to re-send the verification email."
+                }
+            },
+            "NOTIFICATIONS": {
+                "ERROR": {
+                    "INVALID_CREDENTIALS": "Invalid Credentials!",
+                    "UNAVAILABLE": "The service is currently unavailable please try again later."
+                }
+            }
+        },
+        "REGISTER": {
+            "HEADING": "Create your account",
+            "APP_NAME": "Travel Booker",
+            "SUBHEADING": "Start your journey with Travel Booker today.",
+            "FORM": {
+                "EMAIL": {
+                    "LABEL": "Email",
+                    "PLACEHOLDER": "you@example.com",
+                    "ERRORS": {
+                        "REQUIRED": "The email field is required",
+                        "TOO_LONG": "Email too long",
+                        "INVALID": "Invalid email"
+                    }
+                },
+                "PASSWORD": {
+                    "LABEL": "Password",
+                    "ERRORS": {
+                        "REQUIRED": "The password field is required!",
+                        "TOO_SHORT": "Password must be at least 6 characters long!",
+                        "MISSING_UPPERCASE": "Password must contain at least one uppercase character!",
+                        "MISSING_NUMBER": "Password must contain at least one numeric symbol",
+                        "MISSING_SPECIAL": "Password must contain at least one special character: !@#$%^&*()"
+                    }
+                },
+                "CONFIRM_PASSWORD": {
+                    "LABEL": "Confirm Password",
+                    "ERRORS": {
+                        "REQUIRED": "The confirm password field is required!",
+                        "MISMATCH": "The passwords don't match!"
+                    }
+                },
+                "SUBMIT": "Create Account"
+            },
+            "FOOTER": {
+                "PROMPT": "Already have an account?",
+                "LINK": "Sign in"
+            },
+            "PASSWORD_REQUIREMENTS": {
+                "TITLE": "Password strength",
+                "MIN_LENGTH": "At least 6 characters",
+                "UPPERCASE": "One uppercase letter",
+                "NUMBER": "One number",
+                "SPECIAL": "One special character"
+            },
+            "NOTIFICATIONS": {
+                "ERROR": {
+                    "EMAIL_EXISTS": "A profile with the same email address already exists!",
+                    "GENERIC": "An error occurred while trying to create the account!"
+                }
+            }
+        },
+        "REGISTER_SUCCESS": {
+            "HEADING": "Your account has been created successfully!",
+            "BODY": "A confirmation link has been sent to your email address. Please check your inbox in order to proceed."
+        }
+    }
+}

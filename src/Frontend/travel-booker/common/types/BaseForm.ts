@@ -7,6 +7,7 @@ interface BaseForm<
   errors: FieldErrors<TFormValues>;
   fieldProps: ResolvedFieldProps<TFormValues>;
   handleFormSubmit: React.FormEventHandler<HTMLFormElement>;
+  isValid: boolean;
 }
 
 export default BaseForm;

@@ -9,7 +9,7 @@ const UserRegistrationPage = () => {
   const isLoading =
     useIsMutating({ mutationKey: [REGISTER_KEY] }) > 0;
   return (
-    <PageLayout isLoading={isLoading}>
+    <PageLayout isLoading={isLoading} className="bg-surface-muted">
       <div className="auth-page">
         <div className="auth-layout">
           <UserRegistrationCard />

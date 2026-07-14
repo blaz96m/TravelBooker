@@ -15,6 +15,7 @@ type UseFormInputProps = {
   defaultOnFocus?: (e: FocusEvent<HTMLInputElement>) => void;
   errorMessage?: string;
   hideErrorMessage?: boolean;
+  showErrorOnBlur?: boolean;
 };
 
 const useFormInput = ({
@@ -23,6 +24,7 @@ const useFormInput = ({
   validationType,
   errorMessage,
   hideErrorMessage,
+  showErrorOnBlur,
 }: UseFormInputProps): UseFormInputReturn => {
   const [displayErrorDetails, setDisplayErrorDetails] =
     useState(true);
@@ -31,7 +33,7 @@ const useFormInput = ({
     if (isFunction(defaultOnFocus)) {
       defaultOnFocus(e);
     }
-    if (validationType === 'onBlur') {
+    if (validationType === 'onBlur' || showErrorOnBlur) {
       setDisplayErrorDetails(false);
     }
   };
@@ -40,7 +42,7 @@ const useFormInput = ({
     if (isFunction(defaultOnBlur)) {
       defaultOnBlur(e);
     }
-    if (validationType === 'onBlur') {
+    if (validationType === 'onBlur' || showErrorOnBlur) {
       setDisplayErrorDetails(true);
     }
   };

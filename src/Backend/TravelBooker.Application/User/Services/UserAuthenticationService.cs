@@ -82,6 +82,7 @@ namespace TravelBooker.Application.User.Services
             return new JwtSecurityTokenHandler().WriteToken(tokenOptions);
         }
 
+
         private List<Claim> GetTokenClaims(UserAccountLogin userAccountLoginData)
         {
             List<Claim> claims = [
@@ -111,6 +112,33 @@ namespace TravelBooker.Application.User.Services
                 audience: jwtSettings.ValidAudience
             );
 
+        }
+
+        public async Task InvalidateAndResendVerificationTokenAsync(string userEmail, CancellationToken cancellationToken = default)
+        {
+            var userLoginFilter = new UserAccountLoginFilter
+            {
+                Emails = [userEmail]
+            };
+            var requestOptions = new RequestModel<UserAccountLoginFilter>
+            {
+                Filter = userLoginFilter,
+            };
+
+            var userResponse = (await userAccountLoginRepository.FindUserAccountLoginDataAsync(requestOptions, cancellationToken)).FirstOrDefault();
+            if (userResponse != null && !userResponse.IsVerified)
+            {
+                var verificationToken = await serviceFacade.CreateOrUpdateAccountVerificationTokenAsync
+                (
+                    userResponse.Id
+                );
+                var emailResult = await serviceFacade.SendAccountVerificationEmailAsync(userResponse.Email, verificationToken);
+
+                if (!emailResult.IsSuccess)
+                {
+                    loggerService.LogError($"Failed to send verification link for created user with id: {userResponse.Id}");
+                }
+            }
         }
 
 
