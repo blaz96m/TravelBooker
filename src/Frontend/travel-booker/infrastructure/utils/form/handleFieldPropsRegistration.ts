@@ -5,45 +5,54 @@ import {
   UseFormTrigger,
 } from 'react-hook-form';
 import {
+  FieldActions,
   FormFieldsConfiguration,
   FormValidationType,
   ResolvedFieldProps,
-} from '../../../common/types/FormHook';
-import { each } from 'lodash-es';
-import generateFieldPropsFromConfiguration from '@/infrastructure/utils/form/generateFieldPropsFromConfiguration';
+} from '../../../common/types/form/FormHookTypes';
+import { each, isEmpty } from 'lodash-es';
+import generateFieldActions from '@/infrastructure/utils/form/generateFieldActions';
 import generateFieldAttributesFromConfiguration from '@/infrastructure/utils/form/generateFieldAttributesFromConfiguration';
+import { InputFieldConfiguration } from '@/common/types/form/FormConfigurationTypes';
+import { FormFieldTypes } from '@/common/enums/formFieldTypes';
 const handleFieldPropsRegistration = <
   TFieldValues extends FieldValues,
+  TFieldProps extends ResolvedFieldProps<TFieldValues>,
 >(
   fieldsConfig: FormFieldsConfiguration<TFieldValues>,
   trigger: UseFormTrigger<TFieldValues>,
   register: UseFormRegister<TFieldValues>,
   formValidationType: FormValidationType,
-  fieldsDisabled?: boolean,
   t: (key: string) => string = (key) => key,
-) => {
+  fieldsDisabled?: boolean,
+  fieldActions?: FieldActions<TFieldValues>,
+): TFieldProps => {
   const fieldPropKeys = Object.keys(fieldsConfig);
-  const resolvedFieldProps = {} as ResolvedFieldProps<TFieldValues>;
+  const resolvedFieldProps = {} as TFieldProps;
   each(fieldPropKeys, (key) => {
     const fieldKey = key as Path<TFieldValues>;
     const fieldConfig = fieldsConfig[fieldKey];
     const fieldConfigAttributes =
-      generateFieldAttributesFromConfiguration(fieldKey, fieldConfig, t);
+      generateFieldAttributesFromConfiguration(fieldConfig, t);
     const fieldRegistrationProps = register(fieldKey, {
       disabled: fieldsDisabled,
     });
 
-    resolvedFieldProps[fieldKey] = {
+    const baseFieldProps = {
       ...fieldRegistrationProps,
       ...fieldConfigAttributes,
-    };
+    } as TFieldProps[Path<TFieldValues>];
 
-    generateFieldPropsFromConfiguration(
-      key,
-      fieldConfig,
-      resolvedFieldProps,
+    const customFieldActions = !isEmpty(fieldActions)
+      ? fieldActions[fieldKey]
+      : null;
+
+    resolvedFieldProps[fieldKey] = generateFieldActions(
+      fieldConfig as InputFieldConfiguration,
+      baseFieldProps,
       trigger,
       formValidationType,
+      customFieldActions,
     );
   });
   return resolvedFieldProps;

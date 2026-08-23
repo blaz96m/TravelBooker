@@ -2,27 +2,37 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import createUserRegistrationFormSchema, {
   RegistrationFormValues,
 } from '@/features/authentication/forms/schemas/userRegistrationFormSchema';
-import { useEffect, useRef, useState } from 'react';
-import BaseForm from '@/common/types/BaseForm';
-import { FormHook } from '@/common/types/FormHook';
+import { useEffect, useRef } from 'react';
+import {
+  BaseForm,
+  FieldActions,
+} from '@/common/types/form/FormHookTypes';
+import { FormHook } from '@/common/types/form/FormHookTypes';
+import {
+  FormInputFieldProps,
+  FormRadioInputGroupFieldProps,
+} from '@/common/types/form/FormFieldTypes';
 import useBaseForm from '@/infrastructure/hooks/useBaseForm';
-import userRegistrationFormConfig from '@/features/authentication/forms/config/userRegistrationFormConfig';
-import { isFunction } from 'lodash-es';
+import { userRegistrationFormConfig } from '@/features/authentication/forms/config/userRegistrationFormConfig';
 import { useTranslations } from 'next-intl';
 import { useUserRegistrationActions } from '@/features/authentication/context/UserRegistrationContext';
 
-interface RegistrationForm extends BaseForm<RegistrationFormValues> {
-  isPasswordFieldFocused: boolean;
-}
+type RegistrationFormFieldProps = {
+  role: FormRadioInputGroupFieldProps;
+  email: FormInputFieldProps;
+  password: FormInputFieldProps;
+  confirmPassword: FormInputFieldProps;
+};
 
+type RegistrationForm = BaseForm<
+  RegistrationFormFieldProps,
+  RegistrationFormValues
+>;
 const useUserRegistrationForm: FormHook<
   RegistrationForm,
   RegistrationFormValues
-> = ({ onSubmit, fieldsDisabled, isSubmitDisabled }) => {
+> = ({ onSubmit, fieldsDisabled, isSubmitPending }) => {
   const t = useTranslations();
-
-  const [isPasswordFieldFocused, setIsPasswordFieldFocused] =
-    useState(false);
 
   const {
     showPasswordStrength,
@@ -32,17 +42,41 @@ const useUserRegistrationForm: FormHook<
 
   const schema = createUserRegistrationFormSchema(t);
 
-  const { formData, fieldProps, handleFormSubmit } =
-    useBaseForm<RegistrationFormValues>({
+  const passwordOnFocus = () => {
+    /*
+    if (!isPasswordValidated.current) {
+      console.log('CALLED');
+      trigger('password');
+      isPasswordValidated.current = true;
+    }*/
+
+    showPasswordStrength();
+  };
+
+  const passwordOnBlur = () => {
+    hidePasswordStrength();
+  };
+
+  const customActions: FieldActions<RegistrationFormValues> = {
+    password: {
+      onFocus: passwordOnFocus,
+
+      onBlur: passwordOnBlur,
+    },
+  };
+
+  const { formData, fieldProps, handleFormSubmit, isSubmitDisabled } =
+    useBaseForm<RegistrationFormValues, RegistrationFormFieldProps>({
       fieldsConfig: userRegistrationFormConfig,
       formProps: {
         criteriaMode: 'all',
         mode: 'onBlur',
         resolver: zodResolver(schema),
       },
-      isSubmitDisabled,
+      isSubmitPending,
       fieldsDisabled,
       onSubmit,
+      fieldActions: customActions,
     });
 
   const {
@@ -52,50 +86,18 @@ const useUserRegistrationForm: FormHook<
 
   const isPasswordValidated = useRef(false);
 
+  /*
   useEffect(() => {
     if (!isPasswordValidated.current) return;
     updatePasswordErrors(
       (errors.password?.types?.custom as string[]) ?? [],
     );
   }, [errors.password, updatePasswordErrors]);
-
-  const onPasswordFocus = () => {
-    if (!isPasswordValidated.current) {
-      trigger('password');
-      isPasswordValidated.current = true;
-    }
-    setIsPasswordFieldFocused(true);
-    showPasswordStrength();
-  };
-
-  const customOnPasswordBlur = (
-    e: React.FocusEvent<HTMLInputElement>,
-  ) => {
-    const defaultOnPasswordBlur = fieldProps.password.onBlur;
-    if (isFunction(defaultOnPasswordBlur)) {
-      defaultOnPasswordBlur(e);
-    }
-    setIsPasswordFieldFocused(false);
-    hidePasswordStrength();
-  };
-
-  const customOnPasswordChange = (
-    e: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    const defaultOnPasswordChange = fieldProps.password.onChange;
-    if (isFunction(defaultOnPasswordChange)) {
-      defaultOnPasswordChange(e);
-    }
-    trigger('password');
-  };
+  */
 
   const resolvedFieldProps = {
-    password: {
-      ...fieldProps.password,
-      onChange: customOnPasswordChange,
-      onBlur: customOnPasswordBlur,
-      onFocus: onPasswordFocus,
-    },
+    role: fieldProps.role,
+    password: fieldProps.password,
     confirmPassword: fieldProps.confirmPassword,
     email: fieldProps.email,
   };
@@ -103,9 +105,11 @@ const useUserRegistrationForm: FormHook<
   return {
     errors,
     fieldProps: resolvedFieldProps,
-    isValid,
-    handleFormSubmit,
-    isPasswordFieldFocused,
+    formProps: {
+      isValid,
+      handleFormSubmit,
+      isSubmitDisabled,
+    },
   };
 };
 

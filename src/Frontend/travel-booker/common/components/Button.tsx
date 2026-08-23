@@ -1,4 +1,5 @@
 import '@/common/styling/button.css';
+import cn from '@/common/utils/cn';
 
 type ButtonVariant =
   | 'primary'
@@ -21,16 +22,14 @@ const Button = ({
   children,
   ...rest
 }: ButtonProps) => {
-  const classes = [
+  const className = cn(
     'btn',
     `btn--${variant}`,
-    size === 'lg' ? 'btn--lg' : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
+    `${size ? 'btn--lg' : `btn--${size}`}`,
+  );
 
   return (
-    <button type={type} className={classes} {...rest}>
+    <button type={type} className={className} {...rest}>
       {children}
     </button>
   );

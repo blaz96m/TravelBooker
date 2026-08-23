@@ -1,4 +1,5 @@
 using TravelBooker.Application.Common.Contracts.Mapping;
+using TravelBooker.Application.User.Contracts.Repositories;
 using TravelBooker.Application.User.Filters;
 using TravelBooker.Domain.User;
 using TravelBooker.Infrastructure.Common.Repositories;
@@ -11,7 +12,9 @@ namespace TravelBooker.Infrastructure.User.Repositories
         (
         AppDbContext context,
         IBaseEntityMapper<UserAccountRole, UserAccountRoleEntity> mapper
-        ) : BaseRepository<UserAccountRoleEntity, UserAccountRole, UserAccountRoleFilter>(context, mapper)
+        ) :
+        BaseRepository<UserAccountRoleEntity, UserAccountRole, UserAccountRoleFilter>(context, mapper),
+        IUserAccountRoleRepository
     {
         protected override string[] AllowedEmbeds { get; } = [];
 

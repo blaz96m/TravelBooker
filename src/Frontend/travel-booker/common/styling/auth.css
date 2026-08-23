@@ -48,7 +48,6 @@
   flex-direction: column;
 }
 
-/* Password strength panel — floats to the right of the auth card */
 .pw-requirements {
   position: absolute;
   top: 0;
@@ -87,7 +86,6 @@
   margin-bottom: 1.5rem;
 }
 
-/* Step list */
 .pw-steps {
   display: flex;
   flex-direction: column;

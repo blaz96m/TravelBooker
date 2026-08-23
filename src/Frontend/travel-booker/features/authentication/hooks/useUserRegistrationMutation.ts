@@ -17,15 +17,15 @@ const useUserRegistrationMutation = () => {
   const mutation = useMutation({
     mutationKey: [REGISTER_KEY],
     mutationFn: (payload: UserRegistrationPayloadType) =>
-      userAuthenticationService.register(payload),
+      userAuthenticationService.register({ payload }),
     onSuccess: () => {
       router.push('register/success');
     },
     onError: (err: AxiosError) => {
       if (err.response?.status === HTTP_STATUS_CODES.CONFLICT) {
-        displayError(t('ERRORS.EMAIL_EXISTS'));
+        displayError(t('ERROR.EMAIL_EXISTS'));
       } else {
-        displayError(t('ERRORS.GENERIC'));
+        displayError(t('ERROR.GENERIC'));
       }
     },
   });

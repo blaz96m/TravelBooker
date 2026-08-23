@@ -2,6 +2,7 @@
 
 import Button from '@/common/components/Button';
 import SchemaInputField from '@/common/components/form/FormInputElement';
+import FormLayout from '@/common/components/form/FormLayout';
 import useUserLoginForm from '@/features/authentication/hooks/useUserLoginForm';
 import useUserLoginMutation from '@/features/authentication/hooks/useUserLoginMutation';
 import { useTranslations } from 'next-intl';
@@ -11,15 +12,27 @@ const UserLoginForm = () => {
 
   const { mutate, isPending } = useUserLoginMutation();
 
-  const { errors, fieldProps, handleFormSubmit, isValid } =
-    useUserLoginForm({
-      onSubmit: (data) => mutate(data),
-      fieldsDisabled: isPending,
-      isSubmitDisabled: isPending,
-    });
+  const { errors, fieldProps, formProps } = useUserLoginForm({
+    onSubmit: (data) => mutate(data),
+    fieldsDisabled: isPending,
+    isSubmitPending: isPending,
+  });
 
   return (
-    <form className="auth-form" onSubmit={handleFormSubmit}>
+    <FormLayout
+      containerClassName="auth-form"
+      footerClassName="justify-center"
+      customFooter={
+        <Button
+          disabled={formProps.isSubmitDisabled}
+          type="submit"
+          variant="primary"
+        >
+          {t('SUBMIT')}
+        </Button>
+      }
+      {...formProps}
+    >
       <SchemaInputField
         isFloatingLabel
         type="email"
@@ -33,14 +46,7 @@ const UserLoginForm = () => {
         errors={errors.password}
         {...fieldProps.password}
       />
-      <Button
-        disabled={!isValid || isPending}
-        type="submit"
-        variant="primary"
-      >
-        {t('FORM.SUBMIT')}
-      </Button>
-    </form>
+    </FormLayout>
   );
 };
 

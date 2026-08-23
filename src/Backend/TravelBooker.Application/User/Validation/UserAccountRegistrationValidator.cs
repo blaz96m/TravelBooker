@@ -33,6 +33,10 @@ namespace TravelBooker.Application.User.Validation
                 .WithMessage(UserErrorMessages.PasswordNumericSymbolMissing)
                 .Must(SpecialCharacterExists)
                 .WithMessage(UserErrorMessages.PasswordMissingSpecialChar(SpecialCharacters));
+
+            RuleFor(x => x.UserAccountRoleId)
+                .NotEmpty()
+                .WithMessage(ErrorMessages.FieldRequired("UserAccountRoleId"));
         }
         private static bool UpperCaseCharacterExists(string password) => password.Any(char.IsUpper);
 

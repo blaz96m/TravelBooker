@@ -1,6 +1,6 @@
-import InputErrorMessage from '@/common/components/form/InputErrorMessage';
-import InputLabel from '@/common/components/form/InputLabel';
-import { FieldValidationType } from '@/common/types/formConfiguration';
+import InputErrorMessage from '@/common/components/input/InputErrorMessage';
+import InputLabel from '@/common/components/input/InputLabel';
+import { FieldValidationType } from '@/common/types/form/FormConfigurationTypes';
 import { isEmpty } from 'lodash-es';
 
 type FormElementProps = {

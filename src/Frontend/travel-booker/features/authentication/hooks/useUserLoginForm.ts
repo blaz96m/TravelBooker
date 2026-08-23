@@ -1,5 +1,6 @@
-import BaseForm from '@/common/types/BaseForm';
-import { FormHook } from '@/common/types/FormHook';
+import { BaseForm } from '@/common/types/form/FormHookTypes';
+import { FormInputFieldProps } from '@/common/types/form/FormFieldTypes';
+import { FormHook } from '@/common/types/form/FormHookTypes';
 import userLoginFormConfig from '@/features/authentication/forms/config/userLoginFormConfig';
 import createUserLoginFormSchema, {
   UserLoginFormValues,
@@ -8,21 +9,29 @@ import useBaseForm from '@/infrastructure/hooks/useBaseForm';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 
-type UserLoginForm = BaseForm<UserLoginFormValues>;
+type UserLoginFormFieldProps = {
+  email: FormInputFieldProps;
+  password: FormInputFieldProps;
+};
+
+type UserLoginForm = BaseForm<
+  UserLoginFormFieldProps,
+  UserLoginFormValues
+>;
 
 const useUserLoginForm: FormHook<
   UserLoginForm,
   UserLoginFormValues
-> = ({ onSubmit, fieldsDisabled, isSubmitDisabled }) => {
+> = ({ onSubmit, fieldsDisabled, isSubmitPending }) => {
   const t = useTranslations();
 
   const schema = createUserLoginFormSchema(t);
 
-  const { fieldProps, formData, handleFormSubmit } =
-    useBaseForm<UserLoginFormValues>({
+  const { fieldProps, formData, handleFormSubmit, isSubmitDisabled } =
+    useBaseForm<UserLoginFormValues, UserLoginFormFieldProps>({
       fieldsConfig: userLoginFormConfig,
       fieldsDisabled,
-      isSubmitDisabled,
+      isSubmitPending,
       formProps: {
         criteriaMode: 'all',
         mode: 'onBlur',
@@ -39,7 +48,11 @@ const useUserLoginForm: FormHook<
     fieldProps,
     handleFormSubmit,
     errors,
-    isValid,
+    formProps: {
+      isValid,
+      handleFormSubmit,
+      isSubmitDisabled,
+    },
   };
 };
 

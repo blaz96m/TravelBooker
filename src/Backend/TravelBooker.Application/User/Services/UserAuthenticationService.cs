@@ -30,6 +30,8 @@ namespace TravelBooker.Application.User.Services
         ) : IUserAuthenticationService
     {
 
+        public static List<string> DefaultAllowedUserRolesOnRegister = [UserAccountRoleNames.Lister, UserAccountRoleNames.Renter];
+
         public async Task<Result<UserAccountLogin>> TryGetUserFromCredentialsAsync(UserAccountLoginDto loginCredentials)
         {
             var userLoginFilter = new UserAccountLoginFilter
@@ -99,6 +101,28 @@ namespace TravelBooker.Application.User.Services
             return claims;
         }
 
+        private async Task<Result> ValidateUserAccountRegistrationPayloadAsync(UserAccountRegisterDto registrationDto, bool isAdmin = false, CancellationToken cancellationToken = default)
+        {
+            var allowedUserRoleNames = DefaultAllowedUserRolesOnRegister;
+            if (isAdmin)
+            {
+                allowedUserRoleNames.Add(UserAccountRoleNames.Administrator);
+            }
+            var isRoleAllowed = await serviceFacade.IsUserRoleIdValidForRegistration(registrationDto.UserAccountRoleId, allowedUserRoleNames, cancellationToken);
+            if (!isRoleAllowed)
+            {
+                return ResponseHelpers.GenerateFailedResult(ErrorType.BadRequest, UserErrorMessages.InvalidRoleDuringRegistration);
+            }
+
+            var userEmailExists = await userAccountLoginRepository.UserAccountLoginDataExistsAsync(registrationDto.Email);
+            if (userEmailExists)
+            {
+                return ResponseHelpers.GenerateFailedResult(ErrorType.Conflict, UserErrorMessages.UserEmailAlreadyExists);
+            }
+
+            return Result.Success;
+        }
+
         private JwtSecurityToken GenerateTokenOptions(SigningCredentials signingCredentials, List<Claim> claims)
         {
             var jwtSettings = jwtConfig.Value;
@@ -142,13 +166,15 @@ namespace TravelBooker.Application.User.Services
         }
 
 
-        public async Task<Result> RegisterUser(UserAccountRegisterDto registerDto)
+        public async Task<Result> RegisterUser(UserAccountRegisterDto registerDto, bool isAdministrator = false, CancellationToken cancellationToken = default)
         {
-            var userEmailExists = await userAccountLoginRepository.UserAccountLoginDataExistsAsync(registerDto.Email);
-            if (userEmailExists)
+            var validationResult = await ValidateUserAccountRegistrationPayloadAsync(registerDto, isAdministrator, cancellationToken);
+            if (!validationResult.IsSuccess)
             {
-                return ResponseHelpers.GenerateFailedResult(ErrorType.Conflict, UserErrorMessages.UserEmailAlreadyExists);
+                var error = validationResult.Error;
+                return ResponseHelpers.GenerateFailedResult(error.Type, error.Message);
             }
+
             var domainModel = UserAccountLoginDomainMapper.ToDomain(registerDto);
 
             var hashedPassword = passwordHasher.HashPassword(domainModel, domainModel.Password);
@@ -156,11 +182,12 @@ namespace TravelBooker.Application.User.Services
 
             UserAccountLogin? createdUser;
             string? verificationToken;
+            var userRoleId = registerDto.UserAccountRoleId;
 
             await using var transaction = await userAccountLoginRepository.BeginTransactionAsync();
             try
             {
-                createdUser = await userAccountLoginRepository.CreateAndSaveAsync(domainModel);
+                createdUser = await userAccountLoginRepository.CreateUserAccountLoginAsync(domainModel, userRoleId, cancellationToken);
                 verificationToken = await serviceFacade.CreateOrUpdateAccountVerificationTokenAsync
                 (
                     createdUser.Id

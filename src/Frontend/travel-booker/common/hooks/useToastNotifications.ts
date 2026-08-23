@@ -1,9 +1,9 @@
-import { filter, size } from 'lodash-es';
+import { filter } from 'lodash-es';
 import { useState } from 'react';
 import {
-  ToastNotification,
   NotificationType,
-} from '../types/notifications/ToastNotifications';
+  ToastNotification,
+} from '@/common/types/notifications/ToastNotificationsTypes';
 
 const DEFAULT_NOTIFICATION_DURATION_MS = 3000;
 

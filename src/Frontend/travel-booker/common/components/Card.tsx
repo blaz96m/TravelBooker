@@ -5,6 +5,12 @@ import { isEmpty } from 'lodash-es';
 type HeaderPositions = 'left' | 'center' | 'right';
 type SizeVariant = 'x-sml' | 'sml' | 'med' | 'lg' | 'xlg';
 
+type CardProps = {
+  size?: SizeVariant;
+  className?: string;
+  children: React.ReactNode;
+};
+
 type HeaderProps = {
   children?: React.ReactNode;
   title?: string;
@@ -12,12 +18,6 @@ type HeaderProps = {
   className?: string;
   position?: HeaderPositions;
   showSeperator?: boolean;
-};
-
-type CardProps = {
-  size?: SizeVariant;
-  className?: string;
-  children: React.ReactNode;
 };
 
 type BodyProps = {
@@ -45,7 +45,9 @@ const Header = ({
   );
   return (
     <div className={headerClassName}>
-      {!isEmpty(title) && <h1 className="title">{title}</h1>}
+      {!isEmpty(title) && isEmpty(customTitle) && (
+        <h1 className="title">{title}</h1>
+      )}
       {!isEmpty(customTitle) && customTitle}
       {!isEmpty(children) && children}
       {showSeperator && <div className="seperator"></div>}

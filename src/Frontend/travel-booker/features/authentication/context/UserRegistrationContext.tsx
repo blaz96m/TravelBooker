@@ -39,13 +39,17 @@ export const UserRegistrationContextProvider = ({
     string[] | string | null
   >(null);
 
+  const showPasswordStrength = () =>
+    setIsPasswordStrengthSectionVisible(true);
+  const hidePasswordStrength = () =>
+    setIsPasswordStrengthSectionVisible(false);
+  const updatePasswordErrors = (messages: string[]) =>
+    setPasswordErrorMessages(messages);
+
   const actions: RegistrationActions = {
-    showPasswordStrength: () =>
-      setIsPasswordStrengthSectionVisible(true),
-    hidePasswordStrength: () =>
-      setIsPasswordStrengthSectionVisible(false),
-    updatePasswordErrors: (messages: string[]) =>
-      setPasswordErrorMessages(messages),
+    showPasswordStrength,
+    hidePasswordStrength,
+    updatePasswordErrors,
   };
 
   const state: RegistrationState = {

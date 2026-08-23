@@ -66,7 +66,7 @@ namespace TravelBooker.Api.User.Controllers
             return result.Resolve(() => Created(), ProcessError);
         }
 
-        [HttpGet("verify-confirmation")]
+        [HttpGet("verify-confirmation/{verificationToken}")]
         public async Task<IActionResult> VerifyUserAsync(string verificationToken)
         {
             var result = await _userAuthenticationService.VerifyUserAccountFromConfirmationToken(verificationToken);

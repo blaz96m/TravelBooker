@@ -35,6 +35,8 @@ const UserLoginPage = () => {
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setDisplayLoginPage(true);
       }
+    } else {
+      setDisplayLoginPage(true);
     }
   }, []);
   const isLoading = useIsMutating({ mutationKey: [LOGIN_KEY] }) > 0;

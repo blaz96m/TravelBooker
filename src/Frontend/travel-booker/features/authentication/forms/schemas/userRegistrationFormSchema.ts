@@ -1,4 +1,6 @@
-import userRegistrationFormConfig from '@/features/authentication/forms/config/userRegistrationFormConfig';
+import { ROLE_TYPES } from '@/features/authentication/constants/formConstants';
+import { userRegistrationFormConfig } from '@/features/authentication/forms/config/userRegistrationFormConfig';
+import { map } from 'lodash-es';
 import * as z from 'zod';
 
 const { email, password, confirmPassword } =
@@ -9,6 +11,7 @@ export const createUserRegistrationFormSchema = (
 ) =>
   z
     .object({
+      role: z.enum([ROLE_TYPES.renter, ROLE_TYPES.lister]),
       email: z
         .string()
         .min(1, { error: t(email.errorMessages.required) })
@@ -46,9 +49,16 @@ export const createUserRegistrationFormSchema = (
         .string()
         .min(1, { error: t(confirmPassword.errorMessages.required) }),
     })
-    .refine((data) => data.password === data.confirmPassword, {
-      error: t(confirmPassword.errorMessages.passwordsDoNotMatch),
-      path: ['confirmPassword'],
+    .superRefine((data, ctx) => {
+      if (data.password !== data.confirmPassword) {
+        ctx.addIssue({
+          code: 'custom',
+          message: t(
+            confirmPassword.errorMessages.passwordsDoNotMatch,
+          ),
+          path: ['confirmPassword'],
+        });
+      }
     });
 
 export type RegistrationFormValues = z.infer<

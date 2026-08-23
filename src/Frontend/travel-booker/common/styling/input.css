@@ -39,7 +39,6 @@
   box-shadow: 0 0 0 3px var(--color-primary-alpha-12);
 }
 
-/* Keep white background when filled so label background matches */
 .input:not(:placeholder-shown),
 .input:-webkit-autofill {
   background-color: var(--color-surface);
@@ -49,29 +48,19 @@
   color: var(--color-subtle);
 }
 
-/* Placeholder invisible when unfocused — the floating label acts as the hint */
 .input-wrapper--floating .input::placeholder {
   color: transparent;
-  transition: color 0.15s ease;
-}
-
-.input-wrapper--floating .input:focus::placeholder {
-  color: var(--color-subtle);
 }
 
 .input--error:focus {
   box-shadow: 0 0 0 3px var(--color-error-alpha-10);
 }
 
-/* ---- Classic label (default, normal flow) ---- */
-
 .input-label {
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--color-body);
 }
-
-/* ---- Floating label ---- */
 
 .input-wrapper--floating .input-label {
   position: absolute;
@@ -93,7 +82,6 @@
     background-color 0.18s ease;
 }
 
-/* Float on focus or when the field has a value */
 .input-wrapper--floating .input:focus ~ .input-label,
 .input-wrapper--floating
   .input:not(:placeholder-shown)
@@ -107,7 +95,6 @@
   background-color: var(--color-surface);
 }
 
-/* Error state overrides the label colour */
 .input-wrapper--floating .input--error:focus ~ .input-label,
 .input-wrapper--floating
   .input--error:not(:placeholder-shown)
@@ -129,4 +116,59 @@
   font-weight: 400;
   color: var(--color-error-base);
   margin-bottom: 3px;
+}
+
+.radio-switch-group {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background-color: var(--color-surface-muted);
+  border: 1.5px solid var(--color-input-border);
+  border-radius: 10px;
+}
+
+.radio-switch-option {
+  position: relative;
+  flex: 1;
+}
+
+.radio-switch-input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.radio-switch-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.875rem;
+  border-radius: 7px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.radio-switch-input:checked + .radio-switch-label {
+  background-color: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.radio-switch-input:not(:checked):hover + .radio-switch-label {
+  color: var(--color-body);
+}
+
+.radio-switch-input:focus-visible + .radio-switch-label {
+  box-shadow: 0 0 0 3px var(--color-primary-alpha-12);
+}
+
+.radio-switch-input:disabled + .radio-switch-label {
+  opacity: 0.5;
+  pointer-events: none;
 }

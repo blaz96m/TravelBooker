@@ -23,6 +23,8 @@ namespace TravelBooker.Application.User.Constants
 
         public const string UnverifiedUserLoginAttempt = "Your email address has not been verified. Please verify your account before signing in.";
 
+        public const string InvalidRoleDuringRegistration = "The provided user account role id is not supported!";
+
 
         public static string TokenEntryNotFound(string userId, string tokenType) => $"Token of type: {tokenType} was not found for user id: {userId}";
 

@@ -3,6 +3,9 @@
         "ERROR_MESSAGES": {
             "UNAUTHORIZED": "You are not authorized to view this page.",
             "SESSION_EXPIRED": "Session expired please log in."
+        },
+        "BUTTON": {
+            "SUBMIT": "Submit"
         }
     },
     "LANDING_PAGE": {
@@ -229,6 +232,16 @@
             "APP_NAME": "Travel Booker",
             "SUBHEADING": "Start your journey with Travel Booker today.",
             "FORM": {
+                "ROLE": {
+                    "LABEL": "Role",
+                    "ERRORS": {
+                        "REQUIRED": "The role field is required!"
+                    },
+                    "OPTIONS": {
+                        "RENTER": "Renter",
+                        "LISTER": "Lister"
+                    }
+                },
                 "EMAIL": {
                     "LABEL": "Email",
                     "PLACEHOLDER": "you@example.com",
@@ -278,6 +291,10 @@
         "REGISTER_SUCCESS": {
             "HEADING": "Your account has been created successfully!",
             "BODY": "A confirmation link has been sent to your email address. Please check your inbox in order to proceed."
+        },
+        "VERIFICATION_SUCCESS": {
+            "TITLE": "Your account has been verified successfully.",
+            "DESCRIPTION": "Redirecting you to finish setting up your account..."
         }
     }
 }

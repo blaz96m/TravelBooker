@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Options;
+using TravelBooker.Application.Common.Config;
 using TravelBooker.Application.Common.Contracts.Services;
 using TravelBooker.Application.Common.Models;
 using TravelBooker.Application.Common.Models.Response;
@@ -9,11 +11,16 @@ using TravelBooker.Domain.User;
 
 namespace TravelBooker.Application.User.Facades
 {
+
     public class UserAuthenticationServiceFacade(
         IUserAccountTokenService userAccountTokenService,
-        IEmailService emailService
+        IUserAccountRoleCacheService userAccountRoleCacheService,
+        IEmailService emailService,
+        IOptions<AppConfig> appConfig
     ) : IUserAuthenticationServiceFacade
     {
+
+        private const string FrontendVerificationUrl = "verify-account";
         public async Task<string> CreateOrUpdateAccountVerificationTokenAsync(long userAccountLoginId)
         {
             var tokenExpirationDate = DateTime.UtcNow.AddDays(1);
@@ -32,15 +39,25 @@ namespace TravelBooker.Application.User.Facades
 
         public async Task<Result> SendAccountVerificationEmailAsync(string accountEmail, string verificationToken)
         {
-            // ONLY A TEMPORARY LINK
-            var verificationLink = $"http://localhost:8080/api/user-account/verify-confirmation?verificationToken={verificationToken}";
+            var baseFrontendLink = appConfig.Value.FrontendUrl;
+            var verificationLink = $"{baseFrontendLink}/{FrontendVerificationUrl}/verify-confirmation?verificationToken={verificationToken}";
             var emailToSend = new EmailDetails
             {
                 Subject = "Account Verification",
-                HtmlBody = $"Please verify your account by clicking on the following link: {verificationLink}",
+                HtmlBody = $"Please verify your account by clicking on the following link: <a href=\"{verificationLink}\">{verificationLink}</a>",
                 ToEmail = accountEmail
             };
             return await emailService.SendEmailAsync(emailToSend);
+        }
+
+        public async Task<bool> IsUserRoleIdValidForRegistration(long userAccountRoleId, List<string> rolesAllowedForRegularRegistration, CancellationToken cancellationToken = default)
+        {
+            var userAccountRole = await userAccountRoleCacheService.GetRoleById(userAccountRoleId, cancellationToken);
+            if (userAccountRole != null)
+            {
+                return rolesAllowedForRegularRegistration.Contains(userAccountRole.Name);
+            }
+            return false;
         }
     }
 }

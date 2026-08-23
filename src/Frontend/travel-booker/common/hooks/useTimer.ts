@@ -25,9 +25,8 @@ const useTimer = (
   const timerRef = useRef(initialValue);
 
   const isTimerActive = timer > 0;
-  timerRef.current = timer;
 
-  const getTimeoutDurationInMs = () => {
+  const getIntervalDurationInMs = () => {
     switch (timerType) {
       case 'seconds':
         return 1000;
@@ -43,7 +42,7 @@ const useTimer = (
 
     const intervalId = setInterval(() => {
       setTimer((prev) => prev - 1);
-    }, getTimeoutDurationInMs());
+    }, getIntervalDurationInMs());
 
     return () => {
       clearInterval(intervalId);
@@ -52,6 +51,7 @@ const useTimer = (
   }, [isTimerActive]);
 
   useEffect(() => {
+    timerRef.current = timer;
     if (isFunction(onChange)) onChange(timer);
   }, [timer, onChange]);
 

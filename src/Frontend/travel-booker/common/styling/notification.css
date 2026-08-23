@@ -62,7 +62,6 @@
   opacity: 1;
 }
 
-/* Drain bar */
 .toast-notification__timer {
   height: 3px;
   width: 100%;
@@ -70,7 +69,6 @@
   animation: toast-drain var(--toast-duration, 3000ms) linear forwards;
 }
 
-/* Animations */
 @keyframes toast-enter {
   from {
     opacity: 0;
@@ -83,11 +81,14 @@
 }
 
 @keyframes toast-drain {
-  from { transform: scaleX(1); }
-  to   { transform: scaleX(0); }
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
 }
 
-/* Type variants */
 .toast-notification--success {
   background: var(--color-success-light);
   border-color: var(--color-success-border);

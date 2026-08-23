@@ -1,6 +1,6 @@
 'use client';
 import useToastNotifications from '@/common/hooks/useToastNotifications';
-import { ToastNotification } from '@/common/types/notifications/ToastNotifications';
+import { ToastNotification } from '@/common/types/notifications/ToastNotificationsTypes';
 import { noop } from 'lodash-es';
 import { createContext, use } from 'react';
 

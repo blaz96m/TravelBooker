@@ -7,6 +7,8 @@ import UserRegistrationPayloadType from '@/features/authentication/types/UserReg
 import { RegistrationFormValues } from '@/features/authentication/forms/schemas/userRegistrationFormSchema';
 import { SubmitHandler } from 'react-hook-form';
 import { useTranslations } from 'next-intl';
+import FormRadioGroupElement from '@/common/components/form/FormRadioGroupElement';
+import FormLayout from '@/common/components/form/FormLayout';
 
 const UserRegistrationForm = () => {
   const t = useTranslations('AUTH.REGISTER.FORM');
@@ -22,20 +24,32 @@ const UserRegistrationForm = () => {
     return mutate(payload);
   };
 
-  const {
-    errors,
-    fieldProps,
-    isValid,
-    handleFormSubmit,
-    isPasswordFieldFocused,
-  } = useUserRegistrationForm({
+  const { errors, fieldProps, formProps } = useUserRegistrationForm({
     onSubmit: handleRegistration,
     fieldsDisabled: isPending,
-    isSubmitDisabled: isPending,
+    isSubmitPending: isPending,
   });
 
   return (
-    <form className="auth-form" onSubmit={handleFormSubmit}>
+    <FormLayout
+      containerClassName="auth-form"
+      footerClassName="justify-center"
+      customFooter={
+        <Button
+          disabled={formProps.isSubmitDisabled}
+          type="submit"
+          variant="primary"
+        >
+          {t('SUBMIT')}
+        </Button>
+      }
+      {...formProps}
+    >
+      {/*
+      <FormRadioGroupElement
+        errors={errors.role}
+        {...fieldProps.role}
+      />*/}
       <SchemaInputField
         isFloatingLabel
         type="email"
@@ -44,7 +58,6 @@ const UserRegistrationForm = () => {
       />
       <div className="auth-form__password-group">
         <SchemaInputField
-          hideErrorMessage={isPasswordFieldFocused}
           isFloatingLabel
           autoComplete="new-password"
           type="password"
@@ -58,14 +71,7 @@ const UserRegistrationForm = () => {
         isFloatingLabel
         {...fieldProps.confirmPassword}
       />
-      <Button
-        disabled={!isValid || isPending}
-        type="submit"
-        variant="primary"
-      >
-        {t('SUBMIT')}
-      </Button>
-    </form>
+    </FormLayout>
   );
 };
 

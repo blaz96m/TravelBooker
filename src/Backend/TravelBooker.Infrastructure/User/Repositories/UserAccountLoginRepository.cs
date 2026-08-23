@@ -44,5 +44,17 @@ namespace TravelBooker.Infrastructure.User.Repositories
             return await GetResultsAsync(query, cancellationToken);
         }
 
+        public async Task<UserAccountLogin> CreateUserAccountLoginAsync(UserAccountLogin domainModel, long userAccountRoleId, CancellationToken cancellationToken = default)
+        {
+            var entityModel = _entityMapper.ToEntity(domainModel);
+            entityModel.UserAccountLoginRoles = [
+                new UserAccountLoginRoleEntity {
+                DateCreated = DateTime.UtcNow,
+                UserAccountRoleId = userAccountRoleId,
+                }
+            ];
+            return await CreateAndSaveAsync(entityModel, cancellationToken);
+
+        }
     }
 }

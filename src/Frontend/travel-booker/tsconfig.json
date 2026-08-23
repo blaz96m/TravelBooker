@@ -28,7 +28,8 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "**/*.mts"
+    "**/*.mts",
+    "common/types/notifications/ToastNotificationsTypests"
   ],
   "exclude": ["node_modules"]
 }

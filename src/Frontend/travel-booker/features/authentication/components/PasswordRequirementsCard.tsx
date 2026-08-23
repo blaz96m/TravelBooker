@@ -5,28 +5,11 @@ import { Check } from 'lucide-react';
 import { includes, isArray, isNil, map, size } from 'lodash-es';
 import { useTranslations } from 'next-intl';
 import { useUserRegistrationState } from '@/features/authentication/context/UserRegistrationContext';
+import PASSWORD_REQUIREMENTS from '@/features/authentication/constants/passwordRequirements';
+import PasswordRequirementsStep from '@/features/authentication/components/PasswordRequirementStep';
 
 const PasswordRequirementsCard = () => {
   const t = useTranslations('AUTH.REGISTER');
-
-  const requirements = [
-    {
-      id: t('FORM.PASSWORD.ERRORS.TOO_SHORT'),
-      label: t('PASSWORD_REQUIREMENTS.MIN_LENGTH'),
-    },
-    {
-      id: t('FORM.PASSWORD.ERRORS.MISSING_UPPERCASE'),
-      label: t('PASSWORD_REQUIREMENTS.UPPERCASE'),
-    },
-    {
-      id: t('FORM.PASSWORD.ERRORS.MISSING_NUMBER'),
-      label: t('PASSWORD_REQUIREMENTS.NUMBER'),
-    },
-    {
-      id: t('FORM.PASSWORD.ERRORS.MISSING_SPECIAL'),
-      label: t('PASSWORD_REQUIREMENTS.SPECIAL'),
-    },
-  ];
 
   const { passwordErrorMessages, isPasswordStrengthSectionVisible } =
     useUserRegistrationState();
@@ -37,7 +20,9 @@ const PasswordRequirementsCard = () => {
       ? size(passwordErrorMessages)
       : 1;
     return (
-      100 * ((size(requirements) - errorCount) / size(requirements))
+      100 *
+      ((size(PASSWORD_REQUIREMENTS) - errorCount) /
+        size(PASSWORD_REQUIREMENTS))
     );
   };
 
@@ -58,40 +43,13 @@ const PasswordRequirementsCard = () => {
         containerClassName="pw-requirements__bar"
       />
       <div className="pw-steps">
-        {map(requirements, ({ id, label }, index) => {
-          const isValid =
-            !isNil(passwordErrorMessages) &&
-            !includes(passwordErrorMessages, id);
+        {map(PASSWORD_REQUIREMENTS, (step, index) => {
           return (
-            <div key={id} className="pw-step">
-              <div className="pw-step__track">
-                <div
-                  className={cn(
-                    'pw-step__indicator',
-                    isValid && 'pw-step__indicator--valid',
-                  )}
-                >
-                  {isValid ? (
-                    <Check size={13} strokeWidth={3} />
-                  ) : (
-                    <span>{index + 1}</span>
-                  )}
-                </div>
-                {index < size(requirements) - 1 && (
-                  <div className="pw-step__connector" />
-                )}
-              </div>
-              <div className="pw-step__content">
-                <span
-                  className={cn(
-                    'pw-step__label',
-                    isValid && 'pw-step__label--valid',
-                  )}
-                >
-                  {label}
-                </span>
-              </div>
-            </div>
+            <PasswordRequirementsStep
+              key={step.id}
+              step={step}
+              index={index}
+            />
           );
         })}
       </div>

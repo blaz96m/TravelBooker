@@ -1,13 +1,49 @@
-import { FieldConfiguration } from '@/common/types/formConfiguration';
-import { PASSWORD_SPECIAL_CHARACTERS } from '@/features/authentication/constants/formConstants';
+import { FormFieldTypes } from '@/common/enums/formFieldTypes';
+import {
+  InputFieldConfiguration,
+  RadioGroupInputFieldConfiguration,
+} from '@/common/types/form/FormConfigurationTypes';
+import generateTranslationPath from '@/common/utils/generateTranslationPath';
+import {
+  PASSWORD_SPECIAL_CHARACTERS,
+  ROLE_TYPES,
+} from '@/features/authentication/constants/formConstants';
 import { includes, some } from 'lodash-es';
 
-const emailFieldConfig = {
-  fieldProps: {
-    id: 'email',
-    label: 'AUTH.REGISTER.FORM.EMAIL.LABEL',
-    placeholder: 'AUTH.REGISTER.FORM.EMAIL.PLACEHOLDER',
+const FORM_TRANS_PATH = 'AUTH.REGISTER.FORM';
+
+const roleFieldConfig = {
+  type: FormFieldTypes.RadioGroup,
+  label: 'AUTH.REGISTER.FORM.ROLE.LABEL',
+  errorMessages: {
+    required: 'AUTH.REGISTER.FORM.ROLE.ERRORS.REQUIRED',
   },
+  constraints: {
+    isRequired: true,
+  },
+  radioOptions: [
+    {
+      label: generateTranslationPath(
+        FORM_TRANS_PATH,
+        'ROLE.OPTIONS.RENTER',
+      ),
+      value: ROLE_TYPES.renter,
+    },
+    {
+      label: generateTranslationPath(
+        FORM_TRANS_PATH,
+        'ROLE.OPTIONS.LISTER',
+      ),
+      value: ROLE_TYPES.lister,
+    },
+  ],
+} satisfies RadioGroupInputFieldConfiguration;
+
+const emailFieldConfig = {
+  type: FormFieldTypes.Text,
+  id: 'email',
+  label: 'AUTH.REGISTER.FORM.EMAIL.LABEL',
+  placeholder: 'AUTH.REGISTER.FORM.EMAIL.PLACEHOLDER',
   validationType: 'onBlur',
   errorMessages: {
     required: 'AUTH.REGISTER.FORM.EMAIL.ERRORS.REQUIRED',
@@ -18,13 +54,12 @@ const emailFieldConfig = {
     isRequired: true,
     maxLength: 320,
   },
-} satisfies FieldConfiguration;
+} satisfies InputFieldConfiguration;
 
 const confirmPasswordFieldConfig = {
-  fieldProps: {
-    id: 'confirmPassword',
-    label: 'AUTH.REGISTER.FORM.CONFIRM_PASSWORD.LABEL',
-  },
+  type: FormFieldTypes.Text,
+  id: 'confirmPassword',
+  label: 'AUTH.REGISTER.FORM.CONFIRM_PASSWORD.LABEL',
   validationType: 'onBlur',
   constraints: {
     isRequired: true,
@@ -34,14 +69,14 @@ const confirmPasswordFieldConfig = {
     passwordsDoNotMatch:
       'AUTH.REGISTER.FORM.CONFIRM_PASSWORD.ERRORS.MISMATCH',
   },
-} satisfies FieldConfiguration;
+} satisfies InputFieldConfiguration;
 
 const passwordFieldConfig = {
-  fieldProps: {
-    id: 'password',
-    label: 'AUTH.REGISTER.FORM.PASSWORD.LABEL',
-  },
+  type: FormFieldTypes.Text,
+  id: 'password',
+  label: 'AUTH.REGISTER.FORM.PASSWORD.LABEL',
   validationType: 'onChange',
+  showErrorOnBlur: true,
   errorMessages: {
     required: 'AUTH.REGISTER.FORM.PASSWORD.ERRORS.REQUIRED',
     tooShort: 'AUTH.REGISTER.FORM.PASSWORD.ERRORS.TOO_SHORT',
@@ -64,12 +99,11 @@ const passwordFieldConfig = {
         includes(PASSWORD_SPECIAL_CHARACTERS, char),
       ),
   },
-} satisfies FieldConfiguration;
+} satisfies InputFieldConfiguration;
 
-const userRegistrationFormConfig = {
+export const userRegistrationFormConfig = {
+  role: roleFieldConfig,
   email: emailFieldConfig,
   password: passwordFieldConfig,
   confirmPassword: confirmPasswordFieldConfig,
 };
-
-export default userRegistrationFormConfig;

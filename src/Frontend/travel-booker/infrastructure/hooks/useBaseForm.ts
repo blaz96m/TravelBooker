@@ -3,17 +3,26 @@ import {
   BaseFormHookParams,
   FormValidationType,
   BaseFormHookReturn,
-} from '@/common/types/FormHook';
+  ResolvedFieldProps,
+} from '@/common/types/form/FormHookTypes';
 import handleFieldPropsRegistration from '@/infrastructure/utils/form/handleFieldPropsRegistration';
 import { useTranslations } from 'next-intl';
 import { FieldValues, useForm } from 'react-hook-form';
 
-const useBaseForm = <TFieldValues extends FieldValues>({
+const useBaseForm = <
+  TFieldValues extends FieldValues,
+  TFieldProps extends ResolvedFieldProps<TFieldValues>,
+>({
   fieldsConfig,
   formProps,
   fieldsDisabled,
+  isSubmitPending,
   onSubmit,
-}: BaseFormHookParams<TFieldValues>): BaseFormHookReturn<TFieldValues> => {
+  fieldActions,
+}: BaseFormHookParams<TFieldValues>): BaseFormHookReturn<
+  TFieldValues,
+  TFieldProps
+> => {
   const t = useTranslations();
 
   const formValidationType: FormValidationType =
@@ -23,21 +32,29 @@ const useBaseForm = <TFieldValues extends FieldValues>({
 
   const { trigger, register } = formData;
 
-  const fieldProps = handleFieldPropsRegistration(
+  const fieldProps = handleFieldPropsRegistration<
+    TFieldValues,
+    TFieldProps
+  >(
     fieldsConfig,
     trigger,
     register,
     formValidationType,
-    fieldsDisabled,
     t,
+    fieldsDisabled,
+    fieldActions,
   );
 
-  const { handleSubmit } = formData;
+  const {
+    handleSubmit,
+    formState: { isValid },
+  } = formData;
 
   return {
     formData,
     fieldProps,
     handleFormSubmit: handleSubmit(onSubmit),
+    isSubmitDisabled: !isValid || isSubmitPending,
   };
 };
 

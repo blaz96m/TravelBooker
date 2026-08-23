@@ -6,8 +6,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using StackExchange.Redis;
 using System.Globalization;
-using System.Text;
 using System.Security.Cryptography.X509Certificates;
+using System.Text;
 using System.Threading.RateLimiting;
 using TravelBooker.Application.Common.Config;
 using TravelBooker.Application.Common.Contracts.Mapping;
@@ -28,7 +28,6 @@ using TravelBooker.Infrastructure.Context;
 using TravelBooker.Infrastructure.Entities;
 using TravelBooker.Infrastructure.User.Mapping;
 using TravelBooker.Infrastructure.User.Repositories;
-using TravelBooker.Infrastructure.User.Services;
 
 namespace TravelBooker.Api.Utils
 {
@@ -63,12 +62,16 @@ namespace TravelBooker.Api.Utils
         {
             services.AddSingleton<IBaseEntityMapper<UserAccountLogin, UserAccountLoginEntity>, UserAccountLoginEntityMapper>();
             services.AddSingleton<IBaseEntityMapper<UserAccountToken, UserAccountTokenEntity>, UserAccountTokenEntityMapper>();
+            services.AddSingleton<IBaseEntityMapper<UserAccountRole, UserAccountRoleEntity>, UserAcountRoleEntityMapping>();
+            services.AddSingleton<IBaseEntityMapper<UserAccountRolePermissionSection, UserAccountRolePermissionSectionEntity>, UserAcountRoleEntityMapping>();
         }
 
         public static void RegisterRepositories(this IServiceCollection services)
         {
+            services.AddScoped<IUserAccountRoleRepository, UserAccountRoleRepository>();
             services.AddScoped<IUserAccountLoginRepository, UserAccountLoginRepository>();
             services.AddScoped<IUserAccountTokenRepository, UserAccountTokenRepository>();
+            services.AddScoped<IUserAccountRolePermissionSectionRepository, UserAccountRolePermissionSectionRepository>();
         }
 
         public static void ConfigurePasswordHasher(this IServiceCollection services)
@@ -78,6 +81,13 @@ namespace TravelBooker.Api.Utils
 
         public static void ConfigureAppSettings(this IServiceCollection services, IConfiguration configuration)
         {
+
+            services.AddOptions<AppConfig>()
+                .Configure(opt =>
+                {
+                    opt.FrontendUrl = configuration["AppSettings:FrontendUrl"]!;
+                }).ValidateDataAnnotations()
+                .ValidateOnStart();
             services.AddOptions<SmtpConfig>()
                 .Configure(opt =>
                 {
@@ -142,6 +152,7 @@ namespace TravelBooker.Api.Utils
         public static void RegisterUserServices(this IServiceCollection services)
         {
             services.AddScoped<IUserAccountRolePermissionSectionCacheService, UserAccountRolePermissionSectionCacheService>();
+            services.AddScoped<IUserAccountRoleCacheService, UserAccountRoleCacheService>();
             services.AddScoped<IUserAuthenticationServiceFacade, UserAuthenticationServiceFacade>();
             services.AddScoped<IUserAuthenticationService, UserAuthenticationService>();
             services.AddScoped<IUserAccountTokenService, UserAccountTokenService>();

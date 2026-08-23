@@ -1,5 +1,4 @@
 :root {
-  /* Mosaic gradient stops */
   --mosaic-amber-1: #92400e;
   --mosaic-amber-2: #b45309;
   --mosaic-amber-3: #d97706;
@@ -12,8 +11,6 @@
   --mosaic-orange-2: #c2410c;
   --mosaic-orange-3: #fb923c;
 }
-
-/* ── Navbar ────────────────────────────────────────── */
 
 .navbar {
   position: fixed;
@@ -32,15 +29,15 @@
   color: var(--color-body);
   text-decoration: none;
   border-radius: 6px;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .nav-link:hover {
   color: var(--color-primary);
   background-color: var(--color-primary-alpha-06);
 }
-
-/* ── Hero (Option C — Big Type + Mosaic) ───────────── */
 
 .hero {
   display: flex;
@@ -91,8 +88,6 @@
 .hero__display-line--accent {
   color: var(--color-primary);
 }
-
-/* ── Search bar ────────────────────────────────────── */
 
 .hero__search-bar {
   background: var(--color-surface);
@@ -153,8 +148,6 @@
   background-color: var(--color-primary-dark);
 }
 
-/* ── Photo mosaic ──────────────────────────────────── */
-
 .hero__mosaic {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -171,19 +164,40 @@
 }
 
 .hero__mosaic-cell--1 {
-  background: linear-gradient(155deg, var(--mosaic-amber-1) 0%, var(--mosaic-amber-2) 40%, var(--mosaic-amber-3) 75%, var(--mosaic-amber-4) 100%);
+  background: linear-gradient(
+    155deg,
+    var(--mosaic-amber-1) 0%,
+    var(--mosaic-amber-2) 40%,
+    var(--mosaic-amber-3) 75%,
+    var(--mosaic-amber-4) 100%
+  );
 }
 
 .hero__mosaic-cell--2 {
-  background: linear-gradient(155deg, var(--mosaic-blue-deep) 0%, var(--color-primary) 50%, var(--color-sky) 100%);
+  background: linear-gradient(
+    155deg,
+    var(--mosaic-blue-deep) 0%,
+    var(--color-primary) 50%,
+    var(--color-sky) 100%
+  );
 }
 
 .hero__mosaic-cell--3 {
-  background: linear-gradient(155deg, var(--mosaic-green-1) 0%, var(--mosaic-green-2) 55%, var(--mosaic-green-3) 100%);
+  background: linear-gradient(
+    155deg,
+    var(--mosaic-green-1) 0%,
+    var(--mosaic-green-2) 55%,
+    var(--mosaic-green-3) 100%
+  );
 }
 
 .hero__mosaic-cell--4 {
-  background: linear-gradient(155deg, var(--mosaic-orange-1) 0%, var(--mosaic-orange-2) 45%, var(--mosaic-orange-3) 100%);
+  background: linear-gradient(
+    155deg,
+    var(--mosaic-orange-1) 0%,
+    var(--mosaic-orange-2) 45%,
+    var(--mosaic-orange-3) 100%
+  );
 }
 
 .hero__mosaic-label {
@@ -196,8 +210,6 @@
   text-shadow: 0 1px 4px var(--color-black-alpha-40);
   letter-spacing: 0.01em;
 }
-
-/* ── Property type category strip ──────────────────── */
 
 .hero__categories {
   display: grid;
@@ -245,13 +257,14 @@
   text-transform: uppercase;
 }
 
-/* ── Accommodation cards ───────────────────────────── */
-
 .accommodation-card {
   border-radius: 20px;
   overflow: hidden;
   border: 1px solid var(--color-border);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .accommodation-card:hover {
@@ -320,10 +333,11 @@
   gap: 0.625rem;
 }
 
-/* ── Feature card (kept for potential reuse) ───────── */
-
 .feature-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .feature-card:hover {
@@ -331,8 +345,6 @@
   box-shadow: 0 12px 40px var(--color-primary-alpha-12);
   border-color: transparent;
 }
-
-/* ── How it works ──────────────────────────────────── */
 
 .how-it-works-split {
   display: grid;
@@ -386,7 +398,11 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-primary), var(--color-sky));
+  background: linear-gradient(
+    135deg,
+    var(--color-primary),
+    var(--color-sky)
+  );
   box-shadow: 0 4px 16px var(--color-primary-alpha-30);
   display: flex;
   align-items: center;
@@ -401,7 +417,11 @@
   width: 2px;
   flex: 1;
   min-height: 1.5rem;
-  background: linear-gradient(to bottom, var(--color-primary), var(--color-sky));
+  background: linear-gradient(
+    to bottom,
+    var(--color-primary),
+    var(--color-sky)
+  );
   opacity: 0.2;
   margin: 0.375rem 0;
 }
@@ -429,8 +449,6 @@
   line-height: 1.65;
   margin: 0;
 }
-
-/* ── Account types split ───────────────────────────── */
 
 .accounts-split {
   display: grid;
@@ -462,8 +480,12 @@
   margin-bottom: 1.5rem;
 }
 
-.accounts-panel--light .accounts-panel__eyebrow { color: var(--color-primary); }
-.accounts-panel--dark .accounts-panel__eyebrow { color: var(--color-sky); }
+.accounts-panel--light .accounts-panel__eyebrow {
+  color: var(--color-primary);
+}
+.accounts-panel--dark .accounts-panel__eyebrow {
+  color: var(--color-sky);
+}
 
 .accounts-panel__heading {
   font-size: clamp(2.25rem, 3.5vw, 3.5rem);
@@ -474,8 +496,12 @@
   margin-bottom: 1.5rem;
 }
 
-.accounts-panel--light .accounts-panel__heading { color: var(--color-navy); }
-.accounts-panel--dark .accounts-panel__heading { color: var(--color-surface); }
+.accounts-panel--light .accounts-panel__heading {
+  color: var(--color-navy);
+}
+.accounts-panel--dark .accounts-panel__heading {
+  color: var(--color-surface);
+}
 
 .accounts-panel__body {
   font-size: 0.9375rem;
@@ -484,8 +510,12 @@
   margin-bottom: 2rem;
 }
 
-.accounts-panel--light .accounts-panel__body { color: var(--color-muted); }
-.accounts-panel--dark .accounts-panel__body { color: var(--color-white-alpha-65); }
+.accounts-panel--light .accounts-panel__body {
+  color: var(--color-muted);
+}
+.accounts-panel--dark .accounts-panel__body {
+  color: var(--color-white-alpha-65);
+}
 
 .accounts-panel__perks {
   display: flex;
@@ -502,8 +532,12 @@
   font-weight: 500;
 }
 
-.accounts-panel--light .accounts-panel__perk { color: var(--color-body); }
-.accounts-panel--dark .accounts-panel__perk { color: var(--color-white-alpha-85); }
+.accounts-panel--light .accounts-panel__perk {
+  color: var(--color-body);
+}
+.accounts-panel--dark .accounts-panel__perk {
+  color: var(--color-white-alpha-85);
+}
 
 .accounts-panel__perk-icon {
   width: 20px;
@@ -560,8 +594,12 @@
   margin-bottom: 2.25rem;
 }
 
-.accounts-panel--light .accounts-panel__role-heading { color: var(--color-navy); }
-.accounts-panel--dark .accounts-panel__role-heading { color: var(--color-surface); }
+.accounts-panel--light .accounts-panel__role-heading {
+  color: var(--color-navy);
+}
+.accounts-panel--dark .accounts-panel__role-heading {
+  color: var(--color-surface);
+}
 
 .accounts-panel__divider {
   border: none;
@@ -573,7 +611,6 @@
   border-top-color: var(--color-white-alpha-12);
 }
 
-/* Step overrides inside the dark panel */
 .accounts-panel--dark .how-step__number {
   background: var(--color-white-alpha-10);
   color: var(--color-sky);
@@ -584,10 +621,12 @@
   background: var(--color-white-alpha-15);
 }
 
-.accounts-panel--dark .how-step__title { color: var(--color-surface); }
-.accounts-panel--dark .how-step__body { color: var(--color-white-alpha-60); }
-
-/* ── Footer ────────────────────────────────────────── */
+.accounts-panel--dark .how-step__title {
+  color: var(--color-surface);
+}
+.accounts-panel--dark .how-step__body {
+  color: var(--color-white-alpha-60);
+}
 
 .footer {
   background-color: var(--color-surface-dark);
@@ -608,15 +647,15 @@
   background: var(--color-white-alpha-08);
   color: var(--color-white-alpha-65);
   text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .footer__social-link:hover {
   background-color: var(--color-white-alpha-15);
   color: var(--color-surface);
 }
-
-/* ── Responsive ────────────────────────────────────── */
 
 @media (max-width: 1024px) {
   .hero__display-line {

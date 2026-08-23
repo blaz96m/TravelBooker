@@ -1,28 +1,44 @@
-import { FieldConfiguration } from '@/common/types/formConfiguration';
-import { FieldProps } from '@/common/types/FormHook';
+import { FormFieldTypes } from '@/common/enums/formFieldTypes';
+import {
+  FiledConfiguration,
+  InputFieldConfiguration,
+  RadioGroupInputFieldConfiguration,
+} from '@/common/types/form/FormConfigurationTypes';
+import {
+  FormInputFieldProps,
+  FormRadioInputGroupFieldProps,
+} from '@/common/types/form/FormFieldTypes';
 import { FieldValues, Path } from 'react-hook-form';
 
-const generateFieldAttributesFromConfiguration = <
-  TFieldValues extends FieldValues,
->(
-  fieldKey: Path<TFieldValues>,
-  fieldConfig: FieldConfiguration,
+const generateFieldAttributesFromConfiguration = (
+  fieldConfig: FiledConfiguration,
   t: (key: string) => string,
 ) => {
-  const fieldConfigProps = fieldConfig.fieldProps;
-  const fieldProps = {} as FieldProps;
-  fieldProps.label = fieldConfigProps.label
-    ? t(fieldConfigProps.label)
-    : fieldConfigProps.label;
-  fieldProps.isRequired = fieldConfig.constraints?.isRequired;
-  fieldProps.placeholder = fieldConfigProps.placeholder
-    ? t(fieldConfigProps.placeholder)
-    : fieldConfigProps.placeholder;
-  fieldProps.id = fieldConfigProps.id;
-  fieldProps.validationType = fieldConfig.validationType;
-  fieldProps.showErrorOnBlur = fieldConfig.showErrorOnBlur;
+  const fieldType = fieldConfig.type;
+  if (fieldType === FormFieldTypes.RadioGroup) {
+    const fieldProps = {} as FormRadioInputGroupFieldProps;
+    const inputConfig =
+      fieldConfig as RadioGroupInputFieldConfiguration;
 
-  return fieldProps;
+    fieldProps.label = fieldConfig.label
+      ? t(fieldConfig.label)
+      : fieldConfig.label;
+    fieldProps.isRequired = fieldConfig.constraints?.isRequired;
+    fieldProps.radioOptions = inputConfig.radioOptions;
+    return fieldProps;
+  } else {
+    const fieldProps = {} as FormInputFieldProps;
+    const inputConfig = fieldConfig as InputFieldConfiguration;
+    fieldProps.placeholder = inputConfig.placeholder;
+    fieldProps.id = inputConfig.id;
+    fieldProps.showErrorOnBlur = inputConfig.showErrorOnBlur;
+    fieldProps.validationType = inputConfig.validationType;
+    fieldProps.label = fieldConfig.label
+      ? t(fieldConfig.label)
+      : fieldConfig.label;
+    fieldProps.isRequired = fieldConfig.constraints?.isRequired;
+    return fieldProps;
+  }
 };
 
 export default generateFieldAttributesFromConfiguration;

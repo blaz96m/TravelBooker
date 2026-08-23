@@ -1,4 +1,5 @@
-import { FieldConfiguration } from '@/common/types/formConfiguration';
+import { FormFieldTypes } from '@/common/enums/formFieldTypes';
+import { InputFieldConfiguration } from '@/common/types/form/FormConfigurationTypes';
 import generateTranslationPath from '@/common/utils/generateTranslationPath';
 
 const BASE_TRANS_PATH = 'AUTH.LOGIN.FORM';
@@ -14,14 +15,13 @@ const EMAIL_FIELD_TRANS_PATH = generateTranslationPath(
 );
 
 const emailFieldConfig = {
-  fieldProps: {
-    id: 'email',
-    label: generateTranslationPath(EMAIL_FIELD_TRANS_PATH, 'LABEL'),
-    placeholder: generateTranslationPath(
-      EMAIL_FIELD_TRANS_PATH,
-      'PLACEHOLDER',
-    ),
-  },
+  type: FormFieldTypes.Text,
+  id: 'email',
+  label: generateTranslationPath(EMAIL_FIELD_TRANS_PATH, 'LABEL'),
+  placeholder: generateTranslationPath(
+    EMAIL_FIELD_TRANS_PATH,
+    'PLACEHOLDER',
+  ),
   validationType: 'onChange',
   showErrorOnBlur: true,
   errorMessages: {
@@ -39,20 +39,16 @@ const emailFieldConfig = {
     isRequired: true,
     maxLength: 320,
   },
-} satisfies FieldConfiguration;
+} satisfies InputFieldConfiguration;
 
 const passwordFieldConfig = {
-  fieldProps: {
-    id: 'password',
-    label: generateTranslationPath(
-      PASSWORD_FIELD_TRANS_PATH,
-      'LABEL',
-    ),
-    placeholder: generateTranslationPath(
-      PASSWORD_FIELD_TRANS_PATH,
-      'PLACEHOLDER',
-    ),
-  },
+  type: FormFieldTypes.Text,
+  id: 'password',
+  label: generateTranslationPath(PASSWORD_FIELD_TRANS_PATH, 'LABEL'),
+  placeholder: generateTranslationPath(
+    PASSWORD_FIELD_TRANS_PATH,
+    'PLACEHOLDER',
+  ),
   validationType: 'onChange',
   errorMessages: {
     required: generateTranslationPath(
@@ -63,7 +59,7 @@ const passwordFieldConfig = {
   constraints: {
     isRequired: true,
   },
-} satisfies FieldConfiguration;
+} satisfies InputFieldConfiguration;
 
 const userLoginFormConfig = {
   email: emailFieldConfig,

@@ -165,24 +165,26 @@ namespace TravelBooker.Infrastructure.Common.Repositories
             return PagedList<TDomain>.ToPagedList(result, count, paginationOptions.PageNumber, paginationOptions.PageSize);
         }
 
-        protected async Task CreateAsync(TEntity entityModel)
+        protected async Task CreateAsync(TEntity entityModel, CancellationToken cancellationToken = default)
         {
             InitializeEntity(entityModel);
             await _context.AddAsync(entityModel);
         }
 
-        public async Task CreateAsync(TDomain domainModel)
+
+        public async Task<TDomain> CreateAndSaveAsync(TDomain domainModel, CancellationToken cancellationToken = default)
         {
             var entityModel = _entityMapper.ToEntity(domainModel);
-            await CreateAsync(entityModel);
+            await CreateAsync(entityModel, cancellationToken);
+            await _context.SaveChangesAsync();
+            return _entityMapper.ToDomainAfterInsert(entityModel);
         }
 
-        public async Task<TDomain> CreateAndSaveAsync(TDomain domainModel)
+        protected async Task<TDomain> CreateAndSaveAsync(TEntity entityModel, CancellationToken cancellationToken = default)
         {
-            var entityModel = _entityMapper.ToEntity(domainModel);
-            await CreateAsync(entityModel);
+            await CreateAsync(entityModel, cancellationToken);
             await _context.SaveChangesAsync();
-            return _entityMapper.ToDomain(entityModel);
+            return _entityMapper.ToDomainAfterInsert(entityModel);
         }
 
         public bool Delete(TDomain domainModel)
@@ -231,5 +233,6 @@ namespace TravelBooker.Infrastructure.Common.Repositories
             var result = _entityMapper.ToDomain(entityModel);
             return result;
         }
+
     }
 }

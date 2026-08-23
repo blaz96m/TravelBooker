@@ -13,6 +13,13 @@ namespace TravelBooker.Infrastructure.User.Mapping
 
         public partial UserAccountLogin ToDomain(UserAccountLoginEntity entity);
 
+        // Used right after CreateAndSaveAsync inserts a login: any UserAccountLoginRoles just attached to the
+        // graph only have their FK set (not the pre-existing UserAccountRole navigation), so walking into
+        // MapLoginRole -> MapRole would dereference a null nav. Skip both child collections entirely here.
+        [MapperIgnoreTarget(nameof(UserAccountLogin.UserAccountLoginRoles))]
+        [MapperIgnoreTarget(nameof(UserAccountLogin.UserAccountTokens))]
+        public partial UserAccountLogin ToDomainAfterInsert(UserAccountLoginEntity entity);
+
         [MapperIgnoreTarget(nameof(UserAccountLoginEntity.UserAccountTokens))]
         [MapperIgnoreSource(nameof(UserAccountLogin.UserAccountTokens))]
         [MapperIgnoreTarget(nameof(UserAccountLoginEntity.UserAccountLoginRoles))]

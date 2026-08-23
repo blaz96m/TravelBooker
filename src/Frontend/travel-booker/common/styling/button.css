@@ -29,8 +29,6 @@
   transform: scale(0.98);
 }
 
-/* ── Variants ──────────────────────────────────────── */
-
 .btn--primary {
   background-color: var(--color-primary);
   color: var(--color-surface);
@@ -83,8 +81,6 @@
 .btn--text:hover {
   color: var(--color-primary-dark);
 }
-
-/* ── Size modifier ─────────────────────────────────── */
 
 .btn--lg {
   padding: 0.875rem 2rem;

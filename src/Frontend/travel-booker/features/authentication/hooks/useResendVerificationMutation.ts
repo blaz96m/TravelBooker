@@ -17,7 +17,9 @@ const useResendVerificationMutation = (
   const mutation = useMutation({
     mutationKey: [REVERIFICATION_KEY],
     mutationFn: (email: string) =>
-      userAuthenticationService.resendVerification({ email }),
+      userAuthenticationService.resendVerification({
+        payload: { email },
+      }),
     onError: () => {
       displayError(t('ERROR'));
     },

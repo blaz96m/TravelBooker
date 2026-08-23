@@ -1,6 +1,6 @@
 import { useState, FocusEvent } from 'react';
 import { isEmpty, isFunction } from 'lodash-es';
-import { FieldValidationType } from '@/common/types/formConfiguration';
+import { FieldValidationType } from '@/common/types/form/FormConfigurationTypes';
 
 type UseFormInputReturn = {
   onFocus: (e: FocusEvent<HTMLInputElement>) => void;

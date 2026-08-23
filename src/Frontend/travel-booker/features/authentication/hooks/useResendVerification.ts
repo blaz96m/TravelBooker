@@ -26,7 +26,6 @@ const unverifiedUserLocalStorageService =
   );
 
 const onTimerDispose = (timer: number) => {
-  console.log('CALLED', timer);
   if (timer > 0) {
     // Reset the timer after page navigate if the user hasn't waited for it to finish
     verificationTimerLocalStorageService.set(timer);

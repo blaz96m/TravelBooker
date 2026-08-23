@@ -10,5 +10,7 @@ namespace TravelBooker.Application.User.Contracts.Facades
 
         Task<Result> SendAccountVerificationEmailAsync(string accountEmail, string confirmationLink);
 
+        Task<bool> IsUserRoleIdValidForRegistration(long userAccountRoleId, List<string> rolesAllowedForRegularRegistration, CancellationToken cancellationToken = default);
+
     }
 }

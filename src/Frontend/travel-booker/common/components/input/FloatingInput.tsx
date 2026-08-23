@@ -1,5 +1,4 @@
 import FloatingInputLabel from '@/common/components/form/FloatingInputLabel';
-import InputErrorMessage from '@/common/components/form/InputErrorMessage';
 import '@/common/styling/input.css';
 import cn from '@/common/utils/cn';
 import React from 'react';
@@ -26,6 +25,7 @@ const FloatingInput = ({
   hasError = false,
   ...rest
 }: FloatingInputProps) => {
+  console.log('HAJD', hideLabel);
   return (
     <div className="input-container">
       <div className="input-wrapper input-wrapper--floating">

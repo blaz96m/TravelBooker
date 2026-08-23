@@ -53,7 +53,7 @@ const useUserLoginMutation = () => {
   const mutation = useMutation({
     mutationKey: [LOGIN_KEY],
     mutationFn: (payload: UserLoginPayload) =>
-      userAuthenticationService.login(payload),
+      userAuthenticationService.login({ payload }),
     onError: (err: AxiosError, payload) =>
       handleLoginError(err, payload),
   });
