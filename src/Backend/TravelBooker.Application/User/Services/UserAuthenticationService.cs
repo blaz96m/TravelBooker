@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using TravelBooker.Application.Common.Config;
 using TravelBooker.Application.Common.Contracts.Persistence;
@@ -30,7 +31,7 @@ namespace TravelBooker.Application.User.Services
         ) : IUserAuthenticationService
     {
 
-        public static List<string> DefaultAllowedUserRolesOnRegister = [UserAccountRoleNames.Lister, UserAccountRoleNames.Renter];
+        public readonly List<string> _defaultAllowedUserRolesOnRegister = [UserAccountRoleAbrvs.Lister, UserAccountRoleAbrvs.Renter];
 
         public async Task<Result<UserAccountLogin>> TryGetUserFromCredentialsAsync(UserAccountLoginDto loginCredentials)
         {
@@ -88,25 +89,31 @@ namespace TravelBooker.Application.User.Services
         private List<Claim> GetTokenClaims(UserAccountLogin userAccountLoginData)
         {
             List<Claim> claims = [
-                new Claim(type: "Account_Login_Id", value: userAccountLoginData.Id.ToString())
+                new Claim(type: JwtClaimTypes.AccountLoginId, value: userAccountLoginData.Id.ToString())
             ];
             var userRoles = userAccountLoginData.UserAccountLoginRoles;
+
+            List<string> rolesIdsToAddToClaim = [];
             if (userRoles is not null)
             {
                 foreach (var role in userRoles)
                 {
-                    claims.Add(new Claim(type: "Role_Id", role.UserAccountRoleId.ToString()));
+                    rolesIdsToAddToClaim.Add(role.UserAccountRoleId.ToString());
                 }
+            }
+            if (rolesIdsToAddToClaim.Any())
+            {
+                claims.Add(new Claim(JwtClaimTypes.AccountRoleIds, string.Join(",", rolesIdsToAddToClaim)));
             }
             return claims;
         }
 
         private async Task<Result> ValidateUserAccountRegistrationPayloadAsync(UserAccountRegisterDto registrationDto, bool isAdmin = false, CancellationToken cancellationToken = default)
         {
-            var allowedUserRoleNames = DefaultAllowedUserRolesOnRegister;
+            var allowedUserRoleNames = _defaultAllowedUserRolesOnRegister.ToList();
             if (isAdmin)
             {
-                allowedUserRoleNames.Add(UserAccountRoleNames.Administrator);
+                allowedUserRoleNames.Add(UserAccountRoleAbrvs.Administrator);
             }
             var isRoleAllowed = await serviceFacade.IsUserRoleIdValidForRegistration(registrationDto.UserAccountRoleId, allowedUserRoleNames, cancellationToken);
             if (!isRoleAllowed)
@@ -122,6 +129,8 @@ namespace TravelBooker.Application.User.Services
 
             return Result.Success;
         }
+
+        private string GenerateRefreshToken() => Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
 
         private JwtSecurityToken GenerateTokenOptions(SigningCredentials signingCredentials, List<Claim> claims)
         {
@@ -210,7 +219,7 @@ namespace TravelBooker.Application.User.Services
             return Result.Success;
         }
 
-        public async Task<Result> VerifyUserAccountFromConfirmationToken(string token)
+        public async Task<Result> VerifyUserAccountFromConfirmationToken(string token, CancellationToken cancellationToken = default)
         {
             await using var transaction = await userAccountLoginRepository.BeginTransactionAsync();
             try
@@ -225,15 +234,13 @@ namespace TravelBooker.Application.User.Services
                 }
 
                 var userId = TokenHelpers.ParseUserIdFromDecryptedToken(userDetailsResult.Value!);
-                var userAccountLoginData = await userAccountLoginRepository.GetSingleAsync(userId, new RequestModel());
-                if (userAccountLoginData is null)
+                var updateRes = await userAccountLoginRepository.VerifyUserAsync(userId, cancellationToken);
+                if (updateRes <= 0)
                 {
                     var message = $"User profile not found for specified verification token. User Profile Id: {userId}";
                     loggerService.LogError(message);
                     throw new Exception(message);
                 }
-                userAccountLoginData.IsVerified = true;
-                userAccountLoginRepository.Update(userAccountLoginData);
                 await userAccountLoginRepository.SaveAsync();
                 await transaction.CommitAsync();
                 return Result.Success;

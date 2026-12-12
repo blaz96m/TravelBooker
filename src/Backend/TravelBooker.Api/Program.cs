@@ -26,20 +26,21 @@ namespace TravelBooker.Api
             {
                 configuration.ReadFrom.Configuration(hostContext.Configuration);
             });
-            builder.Services.ConfigureLogger();
             builder.Services.RegisterRedis(builder.Configuration, appMultiplexer!);
+            builder.Services.AddProblemDetails();
+            builder.Services.AddHttpContextAccessor();
             builder.Services.RegisterDataProtection(appMultiplexer!, builder.Configuration);
             builder.Services.ConfigurePasswordHasher();
             builder.Services.ConfigurePostgresContext(builder.Configuration);
             builder.Services.RegisterEntityMappers();
             builder.Services.RegisterRepositories();
             builder.Services.ConfigureAppSettings(builder.Configuration);
-
-            builder.Services.RegisterEmailService();
-            builder.Services.RegisterUserServices();
+            builder.Services.RegisterServices();
+            builder.Services.RegisterAuthorization();
             builder.Services.RegisterValidators();
             builder.Services.ConfigureRateLimiting(builder.Configuration);
             builder.Services.ConfigureJWT(builder.Configuration);
+
             builder.Services.AddControllers();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
@@ -57,6 +58,10 @@ namespace TravelBooker.Api
             {
                 ForwardedHeaders = ForwardedHeaders.All
             });
+
+            app.UseExceptionHandler();
+            app.UseStatusCodePages();
+
             app.UseHttpsRedirection();
             app.UseStaticFiles();
             app.UseCors("CorsPolicy");

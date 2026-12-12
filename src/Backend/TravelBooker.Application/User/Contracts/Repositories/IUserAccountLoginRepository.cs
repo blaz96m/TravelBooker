@@ -12,5 +12,7 @@ namespace TravelBooker.Application.User.Contracts.Repositories
         Task<IEnumerable<UserAccountLogin>> FindUserAccountLoginDataAsync(IRequestModel<UserAccountLoginFilter> requestModel, CancellationToken cancellationToken = default);
 
         Task<UserAccountLogin> CreateUserAccountLoginAsync(UserAccountLogin domainModel, long userAccountRoleId, CancellationToken cancellationToken = default);
+
+        Task<int> VerifyUserAsync(long userAccountLoginId, CancellationToken cancellationToken);
     }
 }

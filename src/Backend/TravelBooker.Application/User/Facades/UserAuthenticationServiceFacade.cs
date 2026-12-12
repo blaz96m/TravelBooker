@@ -52,10 +52,10 @@ namespace TravelBooker.Application.User.Facades
 
         public async Task<bool> IsUserRoleIdValidForRegistration(long userAccountRoleId, List<string> rolesAllowedForRegularRegistration, CancellationToken cancellationToken = default)
         {
-            var userAccountRole = await userAccountRoleCacheService.GetRoleById(userAccountRoleId, cancellationToken);
+            var userAccountRole = await userAccountRoleCacheService.GetByIdAsync(userAccountRoleId, cancellationToken: cancellationToken);
             if (userAccountRole != null)
             {
-                return rolesAllowedForRegularRegistration.Contains(userAccountRole.Name);
+                return rolesAllowedForRegularRegistration.Contains(userAccountRole.Abrv);
             }
             return false;
         }

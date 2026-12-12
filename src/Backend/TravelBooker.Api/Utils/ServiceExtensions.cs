@@ -12,22 +12,15 @@ using System.Threading.RateLimiting;
 using TravelBooker.Application.Common.Config;
 using TravelBooker.Application.Common.Contracts.Mapping;
 using TravelBooker.Application.Common.Contracts.Persistence;
-using TravelBooker.Application.Common.Contracts.Services;
-using TravelBooker.Application.Logging.Services;
-using TravelBooker.Application.User.Contracts.Facades;
-using TravelBooker.Application.User.Contracts.Repositories;
-using TravelBooker.Application.User.Contracts.Services;
-using TravelBooker.Application.User.Facades;
-using TravelBooker.Application.User.Services;
 using TravelBooker.Application.User.Validation;
 using TravelBooker.Domain;
+using TravelBooker.Domain.App;
 using TravelBooker.Domain.User;
+using TravelBooker.Infrastructure.App.Mapping;
 using TravelBooker.Infrastructure.Common.Factories;
-using TravelBooker.Infrastructure.Common.Services;
 using TravelBooker.Infrastructure.Context;
 using TravelBooker.Infrastructure.Entities;
 using TravelBooker.Infrastructure.User.Mapping;
-using TravelBooker.Infrastructure.User.Repositories;
 
 namespace TravelBooker.Api.Utils
 {
@@ -50,9 +43,6 @@ namespace TravelBooker.Api.Utils
 
             });
 
-        public static void ConfigureLogger(this IServiceCollection services) =>
-            services.AddSingleton<ILoggerService, LoggerService>();
-
         public static void ConfigurePostgresContext(this IServiceCollection services, IConfiguration configuration)
         {
             services.AddDbContext<AppDbContext>(opt => opt.UseNpgsql(configuration["ConnectionStrings:Postgres"]));
@@ -60,19 +50,14 @@ namespace TravelBooker.Api.Utils
 
         public static void RegisterEntityMappers(this IServiceCollection services)
         {
+            services.AddSingleton<IBaseEntityMapper<AppSection, AppSectionEntity>, AppSectionEntityMapper>();
+            services.AddSingleton<IBaseEntityMapper<UserAccountPermission, UserAccountPermissionEntity>, UserAccountPermissionEntityMapper>();
+            services.AddSingleton<IBaseEntityMapper<UserAccountRolePermissionSection, UserAccountRolePermissionSectionEntity>, UserAccountRolePermissionSectionEntityMapper>();
             services.AddSingleton<IBaseEntityMapper<UserAccountLogin, UserAccountLoginEntity>, UserAccountLoginEntityMapper>();
             services.AddSingleton<IBaseEntityMapper<UserAccountToken, UserAccountTokenEntity>, UserAccountTokenEntityMapper>();
-            services.AddSingleton<IBaseEntityMapper<UserAccountRole, UserAccountRoleEntity>, UserAcountRoleEntityMapping>();
-            services.AddSingleton<IBaseEntityMapper<UserAccountRolePermissionSection, UserAccountRolePermissionSectionEntity>, UserAcountRoleEntityMapping>();
+            services.AddSingleton<IBaseEntityMapper<UserAccountRole, UserAccountRoleEntity>, UserAccountRoleEntityMappper>();
         }
 
-        public static void RegisterRepositories(this IServiceCollection services)
-        {
-            services.AddScoped<IUserAccountRoleRepository, UserAccountRoleRepository>();
-            services.AddScoped<IUserAccountLoginRepository, UserAccountLoginRepository>();
-            services.AddScoped<IUserAccountTokenRepository, UserAccountTokenRepository>();
-            services.AddScoped<IUserAccountRolePermissionSectionRepository, UserAccountRolePermissionSectionRepository>();
-        }
 
         public static void ConfigurePasswordHasher(this IServiceCollection services)
         {
@@ -113,10 +98,7 @@ namespace TravelBooker.Api.Utils
                 .ValidateOnStart();
         }
 
-        public static void RegisterEmailService(this IServiceCollection services)
-        {
-            services.AddScoped<IEmailService, EmailService>();
-        }
+
         public static void RegisterRedis(this IServiceCollection services, IConfiguration configuration, IConnectionMultiplexer multiplexer)
         {
             var redisConfig = ConfigurationOptions.Parse(configuration["ConnectionStrings:Redis"]!);
@@ -149,18 +131,6 @@ namespace TravelBooker.Api.Utils
         }
 
 
-        public static void RegisterUserServices(this IServiceCollection services)
-        {
-            services.AddScoped<IUserAccountRolePermissionSectionCacheService, UserAccountRolePermissionSectionCacheService>();
-            services.AddScoped<IUserAccountRoleCacheService, UserAccountRoleCacheService>();
-            services.AddScoped<IUserAuthenticationServiceFacade, UserAuthenticationServiceFacade>();
-            services.AddScoped<IUserAuthenticationService, UserAuthenticationService>();
-            services.AddScoped<IUserAccountTokenService, UserAccountTokenService>();
-        }
-        public static void RegisterServices(this IServiceCollection services)
-        {
-            services.RegisterUserServices();
-        }
 
         public static void RegisterValidators(this IServiceCollection services)
         {

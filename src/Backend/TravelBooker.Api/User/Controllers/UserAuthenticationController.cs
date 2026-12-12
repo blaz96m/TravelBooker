@@ -1,8 +1,12 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using TravelBooker.Api.Authorization.Policies.Attributes;
 using TravelBooker.Api.Common.Controllers;
+using TravelBooker.Api.Common.Models;
 using TravelBooker.Api.User.Constants;
+using TravelBooker.Application.App.Constants;
+using TravelBooker.Application.User.Constants;
 using TravelBooker.Application.User.Contracts.Services;
 using TravelBooker.Application.User.Dto;
 
@@ -15,15 +19,18 @@ namespace TravelBooker.Api.User.Controllers
         private readonly IUserAuthenticationService _userAuthenticationService;
         private readonly IValidator<UserAccountLoginDto> _userAccountLoginValidator;
         private readonly IValidator<UserAccountRegisterDto> _userAccountRegistrationValidator;
+        private readonly IUserAccountRolePermissionSectionCacheService _cacheService;
 
         public UserAuthenticationController(
             IUserAuthenticationService userAuthenticationService,
+            IUserAccountRolePermissionSectionCacheService cacheService,
             IValidator<UserAccountLoginDto> userAccountLoginValidator,
             IValidator<UserAccountRegisterDto> userAccountRegistrationValidator)
         {
             _userAuthenticationService = userAuthenticationService;
             _userAccountLoginValidator = userAccountLoginValidator;
             _userAccountRegistrationValidator = userAccountRegistrationValidator;
+            _cacheService = cacheService;
         }
 
         [HttpPost("login")]
@@ -46,6 +53,13 @@ namespace TravelBooker.Api.User.Controllers
                 Token = jwt
             });
         }
+        [PermissionAuthorization(AppSectionAbrvs.UserAccount, PermissionOperator.And, [UserAccountPermissionAbrvs.Read])]
+        [HttpGet("test")]
+        public async Task<IActionResult> TestMethod()
+        {
+            throw new ArgumentException("TEST");
+            return Ok("Works");
+        }
 
         [HttpPost("resend-verification")]
         public async Task<IActionResult> ResendVerificationLinkAsync(UserAccountEmailPayload userRequest)
@@ -67,9 +81,9 @@ namespace TravelBooker.Api.User.Controllers
         }
 
         [HttpGet("verify-confirmation/{verificationToken}")]
-        public async Task<IActionResult> VerifyUserAsync(string verificationToken)
+        public async Task<IActionResult> VerifyUserAsync(string verificationToken, CancellationToken cancellationToken)
         {
-            var result = await _userAuthenticationService.VerifyUserAccountFromConfirmationToken(verificationToken);
+            var result = await _userAuthenticationService.VerifyUserAccountFromConfirmationToken(verificationToken, cancellationToken);
             return result.Resolve(() => Ok(), ProcessError);
         }
     }

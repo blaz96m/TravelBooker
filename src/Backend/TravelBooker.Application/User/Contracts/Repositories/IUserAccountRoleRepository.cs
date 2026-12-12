@@ -3,5 +3,5 @@ using TravelBooker.Domain.User;
 
 namespace TravelBooker.Application.User.Contracts.Repositories
 {
-    public interface IUserAccountRoleRepository : IBaseRepository<UserAccountRole>;
+    public interface IUserAccountRoleRepository : IBaseLookupRepository<UserAccountRole>;
 }

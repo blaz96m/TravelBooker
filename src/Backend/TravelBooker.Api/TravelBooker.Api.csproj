@@ -3,6 +3,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
+    <UseAppHost>false</UseAppHost>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>679bde74-9709-40f8-9a30-c176e43a60a0</UserSecretsId>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
@@ -10,6 +11,10 @@
     <DockerfilePath>..\..\..\Dockerfile</DockerfilePath>
     <DockerfileContext>..\..\..</DockerfileContext>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Authorization\Policies\AuthorizationPolicies.cs" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.1.1" />
@@ -30,6 +35,10 @@
 
   <ItemGroup>
     <Folder Include="User\Validation\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Authorization\Policies\AuthorizationPolicies.cs" />
   </ItemGroup>
 
 </Project>

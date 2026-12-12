@@ -1,6 +1,8 @@
-INSERT INTO  user_account_role(name)
+INSERT INTO  lookup.user_account_role(name, abrv)
 VALUES
-('Administrator'),
-('Renter')
+('Administrator', 'admin'),
+('Renter', 'renter'),
+('Lister', 'lister')
+
 
 

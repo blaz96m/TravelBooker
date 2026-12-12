@@ -12,7 +12,7 @@ public partial class UserAccountTokenEntity : BaseEntity
 
     public int TokenType { get; set; }
 
-    public DateTime ExpiryDate { get; set; }
+    public DateTime? ExpiryDate { get; set; }
 
     public virtual UserAccountLoginEntity UserAccountLogin { get; set; } = null!;
 }

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using System.Linq.Dynamic.Core;
+using System.Linq.Expressions;
 using TravelBooker.Application.Common.Contracts.Mapping;
 using TravelBooker.Application.Common.Contracts.Persistence;
 using TravelBooker.Application.Common.Contracts.Request;
@@ -168,7 +169,13 @@ namespace TravelBooker.Infrastructure.Common.Repositories
         protected async Task CreateAsync(TEntity entityModel, CancellationToken cancellationToken = default)
         {
             InitializeEntity(entityModel);
-            await _context.AddAsync(entityModel);
+            await _context.AddAsync(entityModel, cancellationToken);
+        }
+
+        protected void Create(TEntity entityModel)
+        {
+            InitializeEntity(entityModel);
+            _context.Add(entityModel);
         }
 
 
@@ -180,9 +187,20 @@ namespace TravelBooker.Infrastructure.Common.Repositories
             return _entityMapper.ToDomainAfterInsert(entityModel);
         }
 
-        protected async Task<TDomain> CreateAndSaveAsync(TEntity entityModel, CancellationToken cancellationToken = default)
+        protected async Task<int> ExecuteUpdateByIdAsync(Expression<Func<TEntity, bool>> propToUpdate, long entityId, bool valueToSet) =>
+            await _context.Set<TEntity>().Where(x => x.Id == entityId).ExecuteUpdateAsync(setter => setter.SetProperty(propToUpdate, valueToSet
+                ));
+
+        protected async Task<TDomain> CreateAndSaveAsync(TEntity entityModel, CancellationToken cancellationToken = default, bool useAddAsync = false)
         {
-            await CreateAsync(entityModel, cancellationToken);
+            if (useAddAsync)
+            {
+                await CreateAsync(entityModel, cancellationToken);
+            }
+            else
+            {
+                Create(entityModel);
+            }
             await _context.SaveChangesAsync();
             return _entityMapper.ToDomainAfterInsert(entityModel);
         }

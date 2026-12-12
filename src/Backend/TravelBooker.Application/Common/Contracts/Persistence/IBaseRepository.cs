@@ -22,5 +22,6 @@ namespace TravelBooker.Application.Common.Contracts.Persistence
         void Update(TDomain domainModel);
 
         Task<TDomain> UpdateAndSaveAsync(TDomain domainModel);
+
     }
 }

@@ -1,6 +1,6 @@
-namespace TravelBooker.Api.Common
+namespace TravelBooker.Api.Common.Constants
 {
-    public static class Constants
+    public static class RequestUris
     {
         public const string RfcNotFoundURI = "https://tools.ietf.org/html/rfc7231#section-6.5.4";
 

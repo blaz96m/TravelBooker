@@ -12,6 +12,8 @@ public partial class UserAccountRolePermissionSectionEntity : BaseJunctionEntity
 
     public long AppSectionId { get; set; }
 
+    public DateTime DateUpdated { get; set; }
+
     public virtual AppSectionEntity AppSection { get; set; } = null!;
 
     public virtual UserAccountPermissionEntity UserAccountPermission { get; set; } = null!;

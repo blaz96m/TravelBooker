@@ -7,10 +7,6 @@ namespace TravelBooker.Domain.User
         public long AppSectionId { get; set; }
         public DateTime DateCreated { get; set; }
 
-        public AppSection? AppSection { get; set; }
-
-        public UserAccountPermission? UserAccountPermission { get; set; }
-
-        public UserAccountRole? UserAccountRole { get; set; }
+        public DateTime DateUpdated { get; set; }
     }
 }

@@ -15,6 +15,7 @@
 <#@ import namespace="Microsoft.EntityFrameworkCore.Scaffolding" #>
 <#@ import namespace="Microsoft.Extensions.DependencyInjection" #>
 <#
+    // Template version: 1000 - please do NOT remove this line
     if (!ProductInfo.GetVersion().StartsWith("10.0"))
     {
         Warning("Your templates were created using an older version of Entity Framework. Additional features and bug fixes may be available. See https://aka.ms/efcore-docs-updating-templates for more information.");
@@ -30,6 +31,15 @@
         "System",
         "System.Collections.Generic",
         "Microsoft.EntityFrameworkCore"
+    };
+
+    // Navigations that are not scaffolded, as "<EntityName>.<NavigationName>".
+    // Keep in sync with the same list in EntityType.t4 (it omits these properties from the entities).
+    var skippedNavigations = new HashSet<string>
+    {
+        "UserAccountLogin.UserAccountTokens",
+        "UserAccountLogin.UserSessions",
+        "UserAccountLogin.UserAccountLoginRoles"
     };
 
     if (NamespaceHint != Options.ModelNamespace
@@ -218,8 +228,21 @@ public partial class <#= Options.ContextName #> : DbContext
             {
                 WriteLine("");
             }
+
+            // Lookup entities and skipped navigations don't get a navigation on the principal (see EntityType.t4),
+            // so configure the relationship one-sided
+            var principal = foreignKey.PrincipalEntityType;
+            var principalIsLookup = principal.GetSchema() == "lookup"
+                && principal.FindProperty("Name") != null
+                && principal.FindProperty("Abrv") != null;
+            var inverseNavigation = foreignKey.PrincipalToDependent;
+            var inverseIsSkipped = inverseNavigation != null
+                && skippedNavigations.Contains($"{principal.Name}.{inverseNavigation.Name}");
+            var inverse = inverseNavigation != null && !principalIsLookup && !inverseIsSkipped
+                ? $"p => p.{inverseNavigation.Name}"
+                : "";
 #>
-            entity.HasOne(d => d.<#= foreignKey.DependentToPrincipal.Name #>).<#= foreignKey.IsUnique ? "WithOne" : "WithMany" #>(<#= foreignKey.PrincipalToDependent != null ? $"p => p.{foreignKey.PrincipalToDependent.Name}" : "" #>)<#= code.Fragment(foreignKeyFluentApiCalls, indent: 4) #>;
+            entity.HasOne(d => d.<#= foreignKey.DependentToPrincipal.Name #>).<#= foreignKey.IsUnique ? "WithOne" : "WithMany" #>(<#= inverse #>)<#= code.Fragment(foreignKeyFluentApiCalls, indent: 4) #>;
 <#
             anyEntityTypeConfiguration = true;
         }

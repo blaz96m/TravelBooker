@@ -11,10 +11,28 @@ namespace TravelBooker.Application.User.Services
         : BaseCacheService<UserAccountRolePermissionSection>(cache, CacheSectionKeys.UserAccountPermissionSectionsByRole),
           IUserAccountRolePermissionSectionCacheService
     {
-        public async Task<Dictionary<long, List<UserAccountRolePermissionSection>>> GetPermissionSectionsByRoleAsync(CancellationToken cancellationToken = default)
+        public async Task<Dictionary<long, Dictionary<long, List<long>>>> GetPermissionIdsByRoleAndSectionIdsAsync(CancellationToken cancellationToken = default)
         {
-            var sections = await GetAllItemsAsync(() => repository.GetAllAsync(cancellationToken), cancellationToken: cancellationToken);
-            return (sections).GroupBy(x => x.UserAccountRoleId).ToDictionary(g => g.Key, g => g.ToList());
+            var cacheKey = GenerateCacheKey(null);
+            var cachedResult = await TryGetCacheItemAsync<Dictionary<long, Dictionary<long, List<long>>>>(cacheKey, cancellationToken);
+            if (cachedResult is not null && cachedResult.Any())
+            {
+                return cachedResult;
+            }
+            var userAccountRolePermissionSections = await repository.GetAllAsync(cancellationToken);
+
+            var sectionPermissionsByRoleId = userAccountRolePermissionSections.GroupBy(x => x.UserAccountRoleId);
+            var permissionsBySectionAndRoleIds = sectionPermissionsByRoleId.ToDictionary(
+                rg => rg.Key, rg => rg.GroupBy(rg => rg.AppSectionId).ToDictionary(
+                    sg => sg.Key,
+                    sg => sg.Select(x => x.UserAccountPermissionId).ToList()
+                ));
+            if (permissionsBySectionAndRoleIds.Any())
+            {
+                await SetAsync(cacheKey, permissionsBySectionAndRoleIds, cancellationToken);
+            }
+
+            return permissionsBySectionAndRoleIds;
         }
     }
 }

@@ -8,8 +8,6 @@ namespace TravelBooker.Application.User.Constants
 
         private const string LoginRoles = nameof(UserAccountLogin.UserAccountLoginRoles);
 
-        public const string Tokens = nameof(UserAccountLogin.UserAccountTokens);
-
         public const string LoginRolesWithRole = $"{LoginRoles}.{nameof(UserAccountLoginRole.UserAccountRole)}";
     }
 }

@@ -1,5 +1,6 @@
 using FluentValidation.Results;
 using Microsoft.AspNetCore.Mvc;
+using TravelBooker.Api.Common.Constants;
 using TravelBooker.Application.Common.Constants;
 using TravelBooker.Application.Common.Enums;
 using TravelBooker.Application.Common.Models.Response;
@@ -15,15 +16,15 @@ namespace TravelBooker.Api.Common.Controllers
         {
             return error.Type switch
             {
-                ErrorType.NotFound => NotFound(SetProblemDetails(error, StatusCodes.Status404NotFound, Constants.RfcNotFoundURI)),
-                ErrorType.BadRequest => BadRequest(SetProblemDetails(error, StatusCodes.Status400BadRequest, Constants.RfcBadRequestURI)),
-                ErrorType.Conflict => Conflict(SetProblemDetails(error, StatusCodes.Status409Conflict, Constants.RfcConflictURI)),
-                ErrorType.Unauthorized => Unauthorized(SetProblemDetails(error, StatusCodes.Status401Unauthorized, Constants.RfcUnauthorizedURI)),
-                ErrorType.Forbidden => new ObjectResult(SetProblemDetails(error, StatusCodes.Status403Forbidden, Constants.RfcForbiddenURI))
+                ErrorType.NotFound => NotFound(SetProblemDetails(error, StatusCodes.Status404NotFound, RequestUris.RfcNotFoundURI)),
+                ErrorType.BadRequest => BadRequest(SetProblemDetails(error, StatusCodes.Status400BadRequest, RequestUris.RfcBadRequestURI)),
+                ErrorType.Conflict => Conflict(SetProblemDetails(error, StatusCodes.Status409Conflict, RequestUris.RfcConflictURI)),
+                ErrorType.Unauthorized => Unauthorized(SetProblemDetails(error, StatusCodes.Status401Unauthorized, RequestUris.RfcUnauthorizedURI)),
+                ErrorType.Forbidden => new ObjectResult(SetProblemDetails(error, StatusCodes.Status403Forbidden, RequestUris.RfcForbiddenURI))
                 {
                     StatusCode = StatusCodes.Status403Forbidden
                 },
-                ErrorType.InternalError => new ObjectResult(SetProblemDetails(error, StatusCodes.Status500InternalServerError, Constants.RfcForbiddenURI))
+                ErrorType.InternalError => new ObjectResult(SetProblemDetails(error, StatusCodes.Status500InternalServerError, RequestUris.RfcForbiddenURI))
                 {
                     StatusCode = StatusCodes.Status500InternalServerError
                 },

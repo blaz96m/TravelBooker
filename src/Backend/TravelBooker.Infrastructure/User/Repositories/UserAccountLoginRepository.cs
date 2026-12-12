@@ -18,7 +18,6 @@ namespace TravelBooker.Infrastructure.User.Repositories
     {
         protected override string[] AllowedEmbeds =>
         [
-            UserAccountLoginEmbedKeys.Tokens,
             UserAccountLoginEmbedKeys.LoginRolesWithRole,
         ];
 
@@ -37,6 +36,9 @@ namespace TravelBooker.Infrastructure.User.Repositories
             var dbSet = _context.Set<UserAccountLoginEntity>();
             return await dbSet.AnyAsync(x => x.Email == email);
         }
+
+        public async Task<int> VerifyUserAsync(long userAccountLoginId, CancellationToken cancellationToken) =>
+            await ExecuteUpdateByIdAsync((x => x.IsVerified), userAccountLoginId, true);
 
         public async Task<IEnumerable<UserAccountLogin>> FindUserAccountLoginDataAsync(IRequestModel<UserAccountLoginFilter> requestModel, CancellationToken cancellationToken = default)
         {

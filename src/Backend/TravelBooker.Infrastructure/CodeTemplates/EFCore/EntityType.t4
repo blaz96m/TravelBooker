@@ -14,6 +14,7 @@
 <#@ import namespace="Microsoft.EntityFrameworkCore.Design" #>
 <#@ import namespace="Microsoft.Extensions.DependencyInjection" #>
 <#
+    // Template version: 1000 - please do NOT remove this line
     if (EntityType.IsSimpleManyToManyJoinEntityType())
     {
         // Don't scaffold these
@@ -33,10 +34,27 @@
 
     var primaryKey = EntityType.FindPrimaryKey();
     var isJunctionEntity = primaryKey != null && primaryKey.Properties.Count > 1;
-    var baseClass = isJunctionEntity ? "BaseJunctionEntity" : "BaseEntity";
+    var isLookupEntity = !isJunctionEntity
+        && EntityType.GetSchema() == "lookup"
+        && EntityType.FindProperty("Name") != null
+        && EntityType.FindProperty("Abrv") != null;
+    var baseClass = isJunctionEntity ? "BaseJunctionEntity"
+        : isLookupEntity ? "BaseLookupEntity"
+        : "BaseEntity";
     var baseEntityProperties = isJunctionEntity
         ? new HashSet<string> { "DateCreated" }
-        : new HashSet<string> { "Id", "DateCreated", "DateUpdated" };
+        : isLookupEntity
+            ? new HashSet<string> { "Id", "DateCreated", "DateUpdated", "Name", "Abrv" }
+            : new HashSet<string> { "Id", "DateCreated", "DateUpdated" };
+
+    // Navigations that should not be scaffolded, as "<EntityName>.<NavigationName>".
+    // Keep in sync with the same list in DbContext.t4 (it configures these relationships one-sided).
+    var skippedNavigations = new HashSet<string>
+    {
+        "UserAccountLogin.UserAccountTokens",
+        "UserAccountLogin.UserSessions",
+        "UserAccountLogin.UserAccountLoginRoles"
+    };
 
     if (Options.UseDataAnnotations)
     {
@@ -119,6 +137,12 @@ public partial class <#= EntityType.Name #>Entity : <#= baseClass #>
 
     foreach (var navigation in EntityType.GetNavigations())
     {
+        if(isLookupEntity && navigation.IsCollection)
+          continue;
+
+        if (skippedNavigations.Contains($"{EntityType.Name}.{navigation.Name}"))
+            continue;
+
         WriteLine("");
 
         if (Options.UseDataAnnotations)
@@ -140,10 +164,9 @@ public partial class <#= EntityType.Name #>Entity : <#= baseClass #>
         }
         else
         {
-            var needsNullable = Options.UseNullableReferenceTypes && !(navigation.ForeignKey.IsRequired && navigation.IsOnDependent);
-            var needsInitializer = Options.UseNullableReferenceTypes && navigation.ForeignKey.IsRequired && navigation.IsOnDependent;
+            var needsNullable = Options.UseNullableReferenceTypes;
 #>
-    public virtual <#= targetType #><#= needsNullable ? "?" : "" #> <#= navigation.Name #> { get; set; }<#= needsInitializer ? " = null!;" : "" #>
+    public virtual <#= targetType #><#= needsNullable ? "?" : "" #> <#= navigation.Name #> { get; set; }
 <#
         }
     }

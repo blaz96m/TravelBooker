@@ -5,6 +5,6 @@ namespace TravelBooker.Application.User.Contracts.Services
 {
     public interface IUserAccountRolePermissionSectionCacheService : IBaseCacheService<UserAccountRolePermissionSection>
     {
-        Task<Dictionary<long, List<UserAccountRolePermissionSection>>> GetPermissionSectionsByRoleAsync(CancellationToken cancellationToken = default);
+        Task<Dictionary<long, Dictionary<long, List<long>>>> GetPermissionIdsByRoleAndSectionIdsAsync(CancellationToken cancellationToken = default);
     }
 }
